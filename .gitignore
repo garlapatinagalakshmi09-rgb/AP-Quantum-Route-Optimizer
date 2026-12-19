@@ -1,7 +1,9 @@
-venv/
+﻿venv/
+.venv/
 __pycache__/
 *.pyc
-.env
 node_modules/
-frontend/dist/
+dist/
+.env
 *.db
+.DS_Store
