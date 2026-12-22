@@ -525,20 +525,22 @@ export default function App() {
                   <a href="#coverage">Service network</a>
                 </div>
               </div>
-              <div className="business-steps">
-                <p>SERVICE STATUS · 22 DECEMBER 2026</p>
-                <div className="service-status-row">
-                  <b>Online services</b><span>Available</span>
+              <div className="portal-feature-image">
+                <img src="/portal-image-1.jpg" alt="Freight containers and logistics operations" />
+                <div className="portal-feature-caption">
+                  <b>Transport network</b>
+                  <span>Vijayawada · Andhra Pradesh</span>
                 </div>
-                <div className="service-status-row">
-                  <b>Road advisories</b><span className="advisory">1 active</span>
-                </div>
-                <div className="service-status-row">
-                  <b>Network coverage</b><span>36 states / UTs</span>
-                </div>
-                <small>Service status is demonstration data and is updated periodically.</small>
               </div>
             </div>
+          </div>
+        </section>
+
+        <section className="portal-service-status">
+          <div className="public-container">
+            <div><span>Online services</span><b>Available</b></div>
+            <div><span>Road advisories</span><b>1 active</b></div>
+            <div><span>Network coverage</span><b>36 states / UTs</b></div>
           </div>
         </section>
 
