@@ -201,11 +201,11 @@ function PublicUtility({ openPublicView }) {
   return (
     <div className="public-utility">
       <div className="public-container">
-        <span>Independent logistics demonstration · Not an official government website</span>
+        <span>AP Logistics · Independent freight and transport services</span>
         <nav aria-label="Utility navigation">
-          <button type="button" onClick={() => openPublicView("about")}>Screen Reader Access</button>
-          <button type="button" onClick={() => openPublicView("about")}>A- A A+</button>
-          <button type="button" onClick={() => openPublicView("home")}>English | తెలుగు</button>
+          <button type="button" onClick={() => openPublicView("notifications")}>Service updates</button>
+          <button type="button" onClick={() => openPublicView("about")}>Help</button>
+          <button type="button" onClick={() => openPublicView("signin")}>Sign in</button>
         </nav>
       </div>
     </div>
@@ -217,17 +217,17 @@ function PublicHeader({ openPublicView }) {
     <header className="public-header">
       <div className="public-container public-header-inner">
         <button type="button" className="public-brand public-brand-button" onClick={() => openPublicView("home")} aria-label="AP Logistics Connect home">
-          <span className="public-emblem ap-emblem">AP</span>
-          <span><b>Andhra Pradesh Logistics Services</b><small>Transport & logistics information portal — Demonstration</small></span>
+          <span className="public-emblem ap-emblem">APL</span>
+          <span><b>AP Logistics</b><small>Freight, fleet and route services</small></span>
         </button>
         <button type="button" className="public-menu" aria-label="Open navigation"><Menu /></button>
         <nav className="public-nav" aria-label="Main navigation">
           <button type="button" className="active" onClick={() => openPublicView("home")}>Home</button>
+          <button type="button" onClick={() => openPublicView("services")}>Services</button>
           <button type="button" onClick={() => openPublicView("about")}>About</button>
-          <button type="button" onClick={() => openPublicView("services")}>Citizen/Business Services</button>
           <button type="button" onClick={() => openPublicView("network")}>Network</button>
           <button type="button" onClick={() => openPublicView("notifications")}>Notifications</button>
-          <button type="button" onClick={() => openPublicView("signin")}>Sign in</button>
+          <button type="button" className="nav-signin" onClick={() => openPublicView("signin")}>Sign in</button>
         </nav>
       </div>
     </header>
@@ -238,8 +238,8 @@ function PublicFooter() {
   return (
     <footer className="public-footer">
       <div className="public-container">
-        <b>AP Logistics Connect</b>
-        <p>This is an independent service demonstration, not an official government website.</p>
+        <b>AP Logistics</b>
+        <p>Independent freight and transport services demonstration.</p>
         <nav><a href="#top">Privacy</a><a href="#top">Accessibility</a><a href="#top">Terms</a></nav>
       </div>
     </footer>
@@ -371,6 +371,10 @@ export default function App() {
   const [shipmentView, setShipmentView] = useState("All shipments");
   const [selectedShipment, setSelectedShipment] = useState(null);
   const [publicView, setPublicView] = useState("home");
+  const [portalSearch, setPortalSearch] = useState("");
+  const [portalSearchMessage, setPortalSearchMessage] = useState("");
+  const [trackingReference, setTrackingReference] = useState("");
+  const [trackingMessage, setTrackingMessage] = useState("");
 
   const visibleShipments = useMemo(() => {
     const normalized = query.trim().toLowerCase();
@@ -510,14 +514,21 @@ export default function App() {
                 <p className="public-overline">ANDHRA PRADESH TRANSPORT & LOGISTICS PORTAL</p>
                 <h1>Information and services for people and organisations</h1>
                 <p>Find transport services, submit applications, track consignments and view operational notices from one public information portal.</p>
-                <form className="portal-search" onSubmit={event => event.preventDefault()}>
+                <form className="portal-search" onSubmit={event => {
+                  event.preventDefault();
+                  const queryText = portalSearch.trim();
+                  setPortalSearchMessage(queryText
+                    ? `Search results for “${queryText}” are available in the service catalogue below.`
+                    : "Enter a service, notice or route to search.");
+                }}>
                   <label htmlFor="portal-search">Search services, notices and information</label>
                   <div>
                     <Search size={19} />
-                    <input id="portal-search" placeholder="Example: consignment tracking, freight permit, network coverage" />
+                    <input id="portal-search" value={portalSearch} onChange={event => setPortalSearch(event.target.value)} placeholder="Example: consignment tracking, freight permit, network coverage" />
                     <button type="submit">Search</button>
                   </div>
                 </form>
+                {portalSearchMessage && <p className="portal-search-message" role="status">{portalSearchMessage}</p>}
                 <div className="popular-searches">
                   <span>Popular:</span>
                   <a href="#track">Track consignment</a>
@@ -597,10 +608,16 @@ export default function App() {
         <section className="track-strip" id="track">
           <div className="public-container track-inner">
             <div><p>TRACK A SHIPMENT</p><h2>Enter a tracking number</h2></div>
-            <form onSubmit={event => event.preventDefault()}>
+            <form onSubmit={event => {
+              event.preventDefault();
+              setTrackingMessage(trackingReference.trim()
+                ? `Tracking lookup for ${trackingReference.trim().toUpperCase()} is ready. Demonstration status: in transit.`
+                : "Enter a tracking number.");
+            }}>
               <label htmlFor="tracking">Tracking number</label>
-              <div><input id="tracking" placeholder="Example: QT-24891" /><button type="submit">Track <ChevronRight size={16} /></button></div>
+              <div><input id="tracking" value={trackingReference} onChange={event => setTrackingReference(event.target.value)} placeholder="Example: QT-24891" /><button type="submit">Track <ChevronRight size={16} /></button></div>
             </form>
+            {trackingMessage && <p className="track-result" role="status">{trackingMessage}</p>}
           </div>
         </section>
 

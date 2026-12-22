@@ -685,6 +685,21 @@ td b { color: #34364b; }
 }
 .public-nav button.active,
 .public-nav button:hover { color: #174f7a; border-bottom-color: #174f7a; }
+.public-nav button.nav-signin {
+  align-self: center;
+  height: 38px;
+  margin-left: 8px;
+  padding: 0 14px;
+  color: #fff;
+  border: 0;
+  border-radius: 3px;
+  background: #174f7a;
+}
+.public-nav button.nav-signin:hover {
+  color: #fff;
+  border-bottom: 0;
+  background: #123e63;
+}
 .public-brand-button { padding: 0; text-align: left; border: 0; background: transparent; }
 
 .public-detail-breadcrumb { display: flex; align-items: center; gap: 8px; height: 48px; color: #718198; font-size: 11px; }
@@ -823,6 +838,8 @@ td b { color: #34364b; }
 .portal-search svg { color: #65758a; }
 .portal-search input { height: 42px; min-width: 0; border: 0; outline: 0; font-size: 12px; }
 .portal-search button { height: 44px; padding: 0 18px; color: #fff; border: 0; background: #174f7a; font-weight: 800; }
+.portal-search-message { margin: 8px 0 0; color: #26735f; font-size: 10px; }
+.track-result { grid-column: 1 / -1; margin: 0; color: #dceafa; font-size: 11px; }
 .popular-searches { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 9px; color: #65758a; font-size: 10px; }
 .popular-searches a { color: #174f7a; text-decoration: underline; }
 
