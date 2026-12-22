@@ -719,6 +719,11 @@ td b { color: #34364b; }
 
 .ap-network-map-heading h2 { margin: 3px 0 0; color: #17324d; font: 800 18px "Manrope"; }
 .ap-network-map-heading > span { color: #174f7a; border: 1px solid #bfd0df; padding: 5px 8px; font-size: 9px; font-weight: 700; }
+.network-map-controls { display: flex; align-items: flex-end; gap: 8px; }
+.network-map-controls label { display: grid; gap: 4px; color: #64758a; font-size: 9px; font-weight: 700; }
+.network-map-controls select { height: 32px; min-width: 190px; color: #17324d; border: 1px solid #bdcbd8; border-radius: 3px; background: #fff; font-size: 10px; }
+.network-map-controls button { height: 32px; padding: 0 9px; color: #174f7a; border: 1px solid #bdcbd8; border-radius: 3px; background: #fff; font-size: 9px; font-weight: 700; }
+.network-map-controls button.active { color: #fff; border-color: #174f7a; background: #174f7a; }
 .ap-network-map { height: 430px; border-top: 1px solid #dce3eb; border-bottom: 1px solid #dce3eb; }
 .ap-network-map-footer { min-height: 46px; display: flex; align-items: center; gap: 18px; padding: 8px 18px; color: #64758a; font-size: 10px; }
 .ap-network-map-footer span { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
@@ -732,6 +737,9 @@ td b { color: #34364b; }
   .public-detail-hero h1 { font-size: 31px; }
   .public-detail-actions { grid-column: 1; flex-direction: column; }
   .ap-network-map-heading { align-items: flex-start; flex-direction: column; }
+  .network-map-controls { width: 100%; align-items: stretch; flex-direction: column; }
+  .network-map-controls select { width: 100%; }
+  .network-map-controls button { width: 100%; }
   .ap-network-map { height: 360px; }
   .ap-network-map-footer { align-items: flex-start; flex-direction: column; }
   .ap-network-map-footer p { text-align: left; }

@@ -125,46 +125,89 @@ function PublicFooter() {
   );
 }
 
-const apNetworkCities = [
-  { name: "Srikakulam", lat: 18.2949, lon: 83.8938 },
-  { name: "Visakhapatnam", lat: 17.6868, lon: 83.2185 },
-  { name: "Rajahmundry", lat: 17.0005, lon: 81.8040 },
-  { name: "Vijayawada", lat: 16.5062, lon: 80.6480 },
-  { name: "Guntur", lat: 16.3067, lon: 80.4365 },
-  { name: "Amaravati", lat: 16.5417, lon: 80.5150 },
-  { name: "Nellore", lat: 14.4426, lon: 79.9865 },
-  { name: "Tirupati", lat: 13.6288, lon: 79.4192 },
-  { name: "Kurnool", lat: 15.8281, lon: 78.0373 },
-  { name: "Kadapa", lat: 14.4674, lon: 78.8241 }
+const indiaNetworkHubs = [
+  { name: "Andhra Pradesh · Vijayawada", state: "Andhra Pradesh", lat: 16.5062, lon: 80.6480, tier: "regional" },
+  { name: "Andhra Pradesh · Visakhapatnam", state: "Andhra Pradesh", lat: 17.6868, lon: 83.2185, tier: "regional" },
+  { name: "Andhra Pradesh · Tirupati", state: "Andhra Pradesh", lat: 13.6288, lon: 79.4192, tier: "regional" },
+  { name: "Arunachal Pradesh · Itanagar", state: "Arunachal Pradesh", lat: 27.0844, lon: 93.6053, tier: "state" },
+  { name: "Assam · Guwahati", state: "Assam", lat: 26.1445, lon: 91.7362, tier: "regional" },
+  { name: "Bihar · Patna", state: "Bihar", lat: 25.5941, lon: 85.1376, tier: "state" },
+  { name: "Chhattisgarh · Raipur", state: "Chhattisgarh", lat: 21.2514, lon: 81.6296, tier: "state" },
+  { name: "Goa · Panaji", state: "Goa", lat: 15.4909, lon: 73.8278, tier: "state" },
+  { name: "Gujarat · Ahmedabad", state: "Gujarat", lat: 23.0225, lon: 72.5714, tier: "regional" },
+  { name: "Haryana · Gurugram", state: "Haryana", lat: 28.4595, lon: 77.0266, tier: "regional" },
+  { name: "Himachal Pradesh · Shimla", state: "Himachal Pradesh", lat: 31.1048, lon: 77.1734, tier: "state" },
+  { name: "Jharkhand · Ranchi", state: "Jharkhand", lat: 23.3441, lon: 85.3096, tier: "state" },
+  { name: "Karnataka · Bengaluru", state: "Karnataka", lat: 12.9716, lon: 77.5946, tier: "regional" },
+  { name: "Kerala · Kochi", state: "Kerala", lat: 9.9312, lon: 76.2673, tier: "regional" },
+  { name: "Madhya Pradesh · Bhopal", state: "Madhya Pradesh", lat: 23.2599, lon: 77.4126, tier: "state" },
+  { name: "Maharashtra · Mumbai", state: "Maharashtra", lat: 19.0760, lon: 72.8777, tier: "regional" },
+  { name: "Manipur · Imphal", state: "Manipur", lat: 24.8170, lon: 93.9368, tier: "state" },
+  { name: "Meghalaya · Shillong", state: "Meghalaya", lat: 25.5788, lon: 91.8933, tier: "state" },
+  { name: "Mizoram · Aizawl", state: "Mizoram", lat: 23.7271, lon: 92.7176, tier: "state" },
+  { name: "Nagaland · Kohima", state: "Nagaland", lat: 25.6751, lon: 94.1086, tier: "state" },
+  { name: "Odisha · Bhubaneswar", state: "Odisha", lat: 20.2961, lon: 85.8245, tier: "regional" },
+  { name: "Punjab · Ludhiana", state: "Punjab", lat: 30.9010, lon: 75.8573, tier: "regional" },
+  { name: "Rajasthan · Jaipur", state: "Rajasthan", lat: 26.9124, lon: 75.7873, tier: "regional" },
+  { name: "Sikkim · Gangtok", state: "Sikkim", lat: 27.3389, lon: 88.6065, tier: "state" },
+  { name: "Tamil Nadu · Chennai", state: "Tamil Nadu", lat: 13.0827, lon: 80.2707, tier: "regional" },
+  { name: "Telangana · Hyderabad", state: "Telangana", lat: 17.3850, lon: 78.4867, tier: "regional" },
+  { name: "Tripura · Agartala", state: "Tripura", lat: 23.8315, lon: 91.2868, tier: "state" },
+  { name: "Uttar Pradesh · Lucknow", state: "Uttar Pradesh", lat: 26.8467, lon: 80.9462, tier: "regional" },
+  { name: "Uttarakhand · Dehradun", state: "Uttarakhand", lat: 30.3165, lon: 78.0322, tier: "state" },
+  { name: "West Bengal · Kolkata", state: "West Bengal", lat: 22.5726, lon: 88.3639, tier: "regional" },
+  { name: "Delhi · New Delhi", state: "Delhi", lat: 28.6139, lon: 77.2090, tier: "ut" },
+  { name: "Jammu & Kashmir · Srinagar", state: "Jammu & Kashmir", lat: 34.0837, lon: 74.7973, tier: "ut" },
+  { name: "Ladakh · Leh", state: "Ladakh", lat: 34.1526, lon: 77.5770, tier: "ut" },
+  { name: "Chandigarh · Chandigarh", state: "Chandigarh", lat: 30.7333, lon: 76.7794, tier: "ut" },
+  { name: "Puducherry · Puducherry", state: "Puducherry", lat: 11.9416, lon: 79.8083, tier: "ut" },
+  { name: "Andaman & Nicobar · Port Blair", state: "Andaman & Nicobar", lat: 11.6234, lon: 92.7265, tier: "ut" },
+  { name: "Lakshadweep · Kavaratti", state: "Lakshadweep", lat: 10.5667, lon: 72.6420, tier: "ut" },
+  { name: "Dadra & Nagar Haveli and Daman & Diu · Daman", state: "Dadra and Nagar Haveli and Daman and Diu", lat: 20.3974, lon: 72.8328, tier: "ut" }
 ];
 
 function ApNetworkMap() {
-  const bounds = [[12.9, 76.9], [19.2, 84.9]];
+  const [regionFilter, setRegionFilter] = React.useState("All India");
+  const [apFocused, setApFocused] = React.useState(true);
+  const indiaBounds = [[6.4, 68.0], [37.0, 97.5]];
+  const apBounds = [[12.9, 76.9], [19.2, 84.9]];
   const corridor = [
-    [17.6868, 83.2185],
-    [18.2949, 83.8938],
-    [17.0005, 81.8040],
+    [28.6139, 77.2090],
+    [23.2599, 77.4126],
+    [17.3850, 78.4867],
     [16.5062, 80.6480],
-    [16.3067, 80.4365],
-    [14.4426, 79.9865],
-    [13.6288, 79.4192]
+    [13.0827, 80.2707]
   ];
+  const visibleCities = regionFilter === "All India"
+    ? indiaNetworkHubs
+    : indiaNetworkHubs.filter(city => city.state === regionFilter);
+  const regionOptions = ["All India", ...Array.from(new Set(indiaNetworkHubs.map(city => city.state))).sort()];
 
   return (
-    <section className="ap-network-map-card" aria-label="Andhra Pradesh main city network map">
+    <section className="ap-network-map-card" aria-label="India-wide logistics network map">
       <div className="ap-network-map-heading">
         <div>
           <p className="public-section-label">Interactive network map</p>
-          <h2>Andhra Pradesh main city routes</h2>
+          <h2>India network coverage</h2>
         </div>
-        <span>Demonstration network</span>
+        <div className="network-map-controls">
+          <label>
+            State / UT
+            <select value={regionFilter} onChange={event => setRegionFilter(event.target.value)}>
+              {regionOptions.map(region => <option key={region}>{region}</option>)}
+            </select>
+          </label>
+          <button type="button" className={apFocused ? "active" : ""} onClick={() => setApFocused(value => !value)}>
+            {apFocused ? "AP focused" : "National view"}
+          </button>
+        </div>
       </div>
       <MapContainer
-        center={[16.3, 80.65]}
-        zoom={7}
-        minZoom={6}
-        maxZoom={11}
-        maxBounds={bounds}
+        center={apFocused ? [16.3, 80.65] : [22.7, 79.0]}
+        zoom={apFocused ? 6 : 4}
+        minZoom={4}
+        maxZoom={12}
+        maxBounds={indiaBounds}
         maxBoundsViscosity={1}
         className="ap-network-map"
         scrollWheelZoom
@@ -174,21 +217,21 @@ function ApNetworkMap() {
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
         />
         <Polyline positions={corridor} pathOptions={{ color: "#174f7a", weight: 4, opacity: 0.82 }} />
-        {apNetworkCities.map(city => (
+        {visibleCities.map(city => (
           <CircleMarker
             key={city.name}
             center={[city.lat, city.lon]}
-            radius={city.name === "Vijayawada" ? 8 : 6}
-            pathOptions={{ color: "#fff", fillColor: city.name === "Vijayawada" ? "#d59b22" : "#174f7a", fillOpacity: 1, weight: 2 }}
+            radius={city.state === "Andhra Pradesh" ? 7 : city.tier === "regional" ? 6 : 5}
+            pathOptions={{ color: "#fff", fillColor: city.state === "Andhra Pradesh" ? "#d59b22" : "#174f7a", fillOpacity: 1, weight: 2 }}
           >
-            <Popup><b>{city.name}</b><br />Andhra Pradesh network city</Popup>
+            <Popup><b>{city.name}</b><br />India network hub · {city.tier === "ut" ? "Union Territory" : city.tier === "state" ? "State hub" : "Regional hub"}</Popup>
           </CircleMarker>
         ))}
       </MapContainer>
       <div className="ap-network-map-footer">
         <span><i className="network-key primary" /> Main route corridor</span>
-        <span><i className="network-key city" /> Major city</span>
-        <p>Map for planning demonstrations; verify live road conditions separately.</p>
+        <span><i className="network-key city" /> State/UT and regional hubs</span>
+        <p>{regionFilter === "All India" ? "36 states/UT coverage catalogue" : regionFilter} · Map for planning demonstrations; verify live road conditions separately.</p>
       </div>
     </section>
   );
