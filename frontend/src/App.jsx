@@ -62,14 +62,72 @@ const navByRole = {
     ["Live map", MapPinned], ["Drivers", Users], ["Notifications", Bell]
   ],
   Driver: [
-    ["My trips", Route], ["Live map", MapPinned], ["Shipments", Package],
+    ["Overview", LayoutDashboard], ["My trips", Route], ["Live map", MapPinned], ["Shipments", Package],
     ["Notifications", Bell]
   ],
   Customer: [
-    ["Track shipment", Package], ["My orders", Truck],
+    ["Overview", LayoutDashboard], ["Track shipment", Package], ["My orders", Truck],
     ["Notifications", Bell]
   ]
 };
+
+function RoleOverview({ role, setActiveNav }) {
+  const roleContent = {
+    Operations: {
+      title: "Operations overview",
+      subtitle: "Network movement and dispatch control",
+      primary: ["Open exceptions", "7", "Shipments"],
+      metrics: [["Active consignments", "128"], ["Vehicles on duty", "42"], ["Delayed movements", "12"], ["On-time rate", "94.8%"]],
+      work: [["Review delayed consignments", "12 records need review", "Shipments"], ["Allocate fleet", "5 requests awaiting assignment", "Fleet"], ["Open live network", "Regional movements", "Live map"]]
+    },
+    Driver: {
+      title: "Driver overview",
+      subtitle: "Today’s trips and delivery tasks",
+      primary: ["Open assigned trips", "4", "My trips"],
+      metrics: [["Assigned trips", "4"], ["In progress", "1"], ["Completed today", "2"], ["Next pickup", "08:45"]],
+      work: [["Start next trip", "QT-24891", "My trips"], ["Share live location", "Location off", "Live map"], ["View assigned shipment", "Lakshmi Stores", "Shipments"]]
+    }
+  };
+  const content = roleContent[role];
+
+  return (
+    <div className="role-overview">
+      <section className="role-overview-heading">
+        <div>
+          <p>{role} workspace</p>
+          <h1>{content.title}</h1>
+          <span>{content.subtitle} · 22 December</span>
+        </div>
+        <button type="button" className="console-primary" onClick={() => setActiveNav(content.primary[2])}>
+          {content.primary[0]} <ChevronRight size={15} />
+        </button>
+      </section>
+
+      <section className="role-overview-metrics">
+        {content.metrics.map(([label, value]) => (
+          <article key={label}><span>{label}</span><b>{value}</b></article>
+        ))}
+      </section>
+
+      <section className="role-overview-work">
+        <div className="role-overview-panel-heading">
+          <div><h2>Priority work</h2><p>Tasks requiring attention</p></div>
+        </div>
+        {content.work.map(([title, detail, target]) => (
+          <button type="button" key={title} onClick={() => setActiveNav(target)}>
+            <div><b>{title}</b><span>{detail}</span></div>
+            <ChevronRight size={16} />
+          </button>
+        ))}
+      </section>
+
+      <section className="role-overview-notice">
+        <AlertTriangle size={18} />
+        <div><b>Current service notice</b><p>Heavy rain may affect selected coastal and Guntur corridor journeys.</p></div>
+      </section>
+    </div>
+  );
+}
 
 function StatusPill({ status }) {
   const statusClass = status.toLowerCase().replaceAll(" ", "-");
@@ -92,6 +150,33 @@ function CustomerWorkspace({ activeNav }) {
       reference,
       status: reference.toUpperCase() === "QT-24891" ? "In transit" : "Record found"
     });
+  }
+
+  if (activeNav === "Overview") {
+    return (
+      <div className="customer-workspace customer-role-overview">
+        <section className="customer-heading">
+          <p className="console-breadcrumb">Customer account / Overview</p>
+          <h1>Good morning, Demo User</h1>
+          <p>Track orders, review updates and manage shipment enquiries.</p>
+        </section>
+        <section className="customer-overview-actions">
+          <button type="button" onClick={() => setActiveNav("Track shipment")}><Package /><div><b>Track a shipment</b><span>Enter a reference number</span></div><ChevronRight /></button>
+          <button type="button" onClick={() => setActiveNav("My orders")}><Truck /><div><b>View my orders</b><span>Two linked orders</span></div><ChevronRight /></button>
+          <button type="button" onClick={() => setActiveNav("Notifications")}><Bell /><div><b>Notifications</b><span>Two unread updates</span></div><ChevronRight /></button>
+        </section>
+        <section className="customer-current">
+          <div className="customer-section-heading">
+            <div><p>Most recent consignment</p><h2>QT-24891</h2></div>
+            <StatusPill status="In transit" />
+          </div>
+          <div className="customer-home-route">
+            <b>Vijayawada → Guntur</b>
+            <span>Expected arrival: 42 minutes</span>
+          </div>
+        </section>
+      </div>
+    );
   }
 
   if (activeNav === "My orders") {
@@ -1017,6 +1102,8 @@ export default function App() {
                 </div>
               </section>
             </>
+          ) : session.role !== "Admin" && activeNav === "Overview" ? (
+            <RoleOverview role={session.role} setActiveNav={setActiveNav} />
           ) : (
             <>
               {activeNav === "Overview" && (
