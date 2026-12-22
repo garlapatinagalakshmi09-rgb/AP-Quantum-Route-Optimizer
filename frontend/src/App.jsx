@@ -85,6 +85,8 @@ export default function App() {
   const [signInEmail, setSignInEmail] = useState("");
   const [signInPassword, setSignInPassword] = useState("");
   const [signInError, setSignInError] = useState("");
+  const [consoleNotice, setConsoleNotice] = useState("");
+  const [shipmentView, setShipmentView] = useState("All shipments");
 
   const visibleShipments = useMemo(() => {
     const normalized = query.trim().toLowerCase();
@@ -366,6 +368,87 @@ export default function App() {
                 <div><b>8</b><span>Operations users</span></div>
                 <div><b>7</b><span>Drivers</span></div>
                 <div><b>3</b><span>Customers</span></div>
+              </section>
+            </>
+          ) : activeNav === "Shipments" ? (
+            <>
+              {consoleNotice && (
+                <div className="console-notice" role="status">
+                  {consoleNotice}
+                  <button type="button" onClick={() => setConsoleNotice("")} aria-label="Dismiss notice"><X size={15} /></button>
+                </div>
+              )}
+              <section className="console-heading">
+                <div>
+                  <p className="console-breadcrumb">Operations / Consignment register</p>
+                  <h1>Shipments</h1>
+                  <p>Review consignments, assignments and exceptions.</p>
+                </div>
+                <div className="console-heading-actions">
+                  <button type="button" className="console-secondary" onClick={() => setConsoleNotice("Export is ready for the demonstration register.")}>Export</button>
+                  <button type="button" className="console-primary" onClick={() => setConsoleNotice("New shipment workflow opened.")}><Plus size={16} /> New shipment</button>
+                </div>
+              </section>
+
+              <section className="console-tabs shipment-tabs" aria-label="Shipment views">
+                {[
+                  ["All shipments", "128"],
+                  ["In transit", "46"],
+                  ["Delayed", "12"],
+                  ["Awaiting action", "7"],
+                  ["Delivered", "63"]
+                ].map(([label, count]) => (
+                  <button
+                    type="button"
+                    key={label}
+                    className={shipmentView === label ? "active" : ""}
+                    onClick={() => setShipmentView(label)}
+                  >
+                    {label} <b>{count}</b>
+                  </button>
+                ))}
+              </section>
+
+              <section className="console-panel shipment-register">
+                <div className="console-panel-title shipment-tools">
+                  <div>
+                    <h2>{shipmentView}</h2>
+                    <p>Demonstration consignment records · updated 22 December</p>
+                  </div>
+                  <div>
+                    <button type="button" className="console-filter" onClick={() => setConsoleNotice("Shipment filters applied.")}>Status / route filter <ChevronRight size={14} /></button>
+                    <button type="button" className="console-filter" onClick={() => setConsoleNotice("Search is available in the top search field.")}>Search <Search size={14} /></button>
+                  </div>
+                </div>
+                <div className="table-wrap">
+                  <table className="console-table shipment-table">
+                    <thead>
+                      <tr><th>Reference</th><th>Customer / consignor</th><th>Route</th><th>Driver / vehicle</th><th>Status</th><th>Expected arrival</th><th></th></tr>
+                    </thead>
+                    <tbody>
+                      {visibleShipments.map(shipment => (
+                        <tr key={shipment.id}>
+                          <td><b>{shipment.id}</b><small>Freight consignment</small></td>
+                          <td>{shipment.customer}</td>
+                          <td><b>{shipment.route}</b><small>Standard road movement</small></td>
+                          <td>{shipment.driver}<small>Vehicle QT-{shipment.id.slice(-2)}</small></td>
+                          <td><StatusPill status={shipment.status} /></td>
+                          <td>{shipment.eta}</td>
+                          <td><button type="button" className="row-action" onClick={() => setConsoleNotice(`Opened details for ${shipment.id}.`)}>View</button></td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                  {visibleShipments.length === 0 && <p className="no-results">No shipments match “{query}”.</p>}
+                </div>
+              </section>
+
+              <section className="shipment-summary">
+                <article><h2>Register summary</h2><p>Current demonstration reporting period</p></article>
+                <div><b>128</b><span>Total consignments</span></div>
+                <div><b>46</b><span>In transit</span></div>
+                <div><b>12</b><span>Delayed</span></div>
+                <div><b>63</b><span>Delivered</span></div>
               </section>
             </>
           ) : (
