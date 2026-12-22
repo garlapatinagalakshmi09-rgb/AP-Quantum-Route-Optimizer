@@ -848,6 +848,12 @@ td b { color: #34364b; }
 .business-steps li div { display: grid; }
 .business-steps li b { color: #263248; font-size: 12px; }
 .business-steps li small { color: #718198; font-size: 9px; }
+.business-steps { padding: 18px; }
+.service-status-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 42px; border-top: 1px solid #e1e6ec; font-size: 11px; }
+.service-status-row b { color: #263248; }
+.service-status-row span { color: #26735f; font-size: 10px; font-weight: 800; }
+.service-status-row span.advisory { color: #85620c; }
+.business-steps > small { display: block; margin-top: 10px; color: #748399; font-size: 9px; line-height: 1.4; }
 
 /* Keep the first screen focused; secondary information is available lower down. */
 .track-strip,
@@ -1360,6 +1366,80 @@ td b { color: #34364b; }
 .network-status div { min-height: 82px; display: grid; align-content: center; padding: 12px; border-right: 1px solid #edf0f4; border-bottom: 1px solid #edf0f4; }
 .network-status b { color: #17324d; font-size: 11px; }
 .network-status span { color: #68788b; font-size: 9px; }
+
+.customer-console {
+  max-width: 1120px;
+  background: #f4f6f8;
+}
+
+.customer-heading { margin-bottom: 22px; }
+.customer-heading h1 { margin: 3px 0 7px; color: #17324d; font: 800 30px "Manrope"; letter-spacing: -.7px; }
+.customer-heading > p:last-child { margin: 0; color: #68788b; font-size: 12px; }
+
+.customer-track-card,
+.customer-current,
+.customer-help,
+.customer-notifications,
+.customer-orders {
+  border: 1px solid #d5dde6;
+  background: #fff;
+}
+
+.customer-track-card { padding: 20px; border-top: 3px solid #174f7a; }
+.customer-track-card form label { display: block; margin-bottom: 7px; color: #405269; font-size: 11px; font-weight: 800; }
+.customer-track-card form > div { display: grid; grid-template-columns: 1fr auto; }
+.customer-track-card input { height: 44px; min-width: 0; padding: 0 12px; border: 1px solid #bcc9d6; border-radius: 3px 0 0 3px; }
+.customer-track-card form button { min-width: 150px; color: #fff; border: 0; border-radius: 0 3px 3px 0; background: #174f7a; font-weight: 800; }
+.tracking-message { display: flex; justify-content: space-between; margin-top: 12px; padding: 10px 12px; color: #26735f; border: 1px solid #c9ded6; background: #f2f8f6; font-size: 11px; }
+.tracking-message.error { color: #a14a50; border-color: #e2c5c8; background: #fff5f5; }
+
+.customer-current { margin-top: 18px; }
+.customer-section-heading { min-height: 68px; display: flex; align-items: center; justify-content: space-between; padding: 12px 18px; border-bottom: 1px solid #e1e6ec; }
+.customer-section-heading p { margin: 0 0 3px; color: #748399; font-size: 9px; text-transform: uppercase; letter-spacing: .8px; }
+.customer-section-heading h2 { margin: 0; color: #17324d; font: 800 18px "Manrope"; }
+.customer-section-heading button { color: #174f7a; border: 0; background: transparent; font-size: 10px; font-weight: 800; }
+.customer-shipment-card { padding: 20px 18px 18px; }
+.customer-shipment-status { display: flex; align-items: center; gap: 10px; color: #748399; font-size: 10px; }
+.customer-shipment-card h2 { margin: 14px 0 5px; color: #17324d; font: 800 22px "Manrope"; }
+.customer-shipment-card > p { margin: 0 0 16px; color: #64758a; font-size: 11px; }
+.customer-progress { height: 7px; overflow: hidden; border-radius: 1px; background: #e7ecf1; }
+.customer-progress i { display: block; height: 100%; background: #26735f; }
+.customer-shipment-meta { display: grid; grid-template-columns: 1fr 1fr auto; gap: 16px; align-items: end; margin-top: 17px; }
+.customer-shipment-meta div { display: grid; }
+.customer-shipment-meta span { color: #748399; font-size: 9px; }
+.customer-shipment-meta b { color: #17324d; font-size: 12px; }
+.customer-shipment-meta button { display: flex; align-items: center; gap: 5px; color: #174f7a; border: 0; background: transparent; font-size: 10px; font-weight: 800; }
+.customer-shipment-meta button svg { width: 14px; }
+
+.customer-help { display: grid; grid-template-columns: 30px 1fr auto; align-items: center; gap: 12px; margin-top: 18px; padding: 15px 18px; }
+.customer-help > svg { color: #174f7a; }
+.customer-help b { color: #17324d; font-size: 11px; }
+.customer-help p { margin: 3px 0 0; color: #64758a; font-size: 10px; }
+.customer-help button { height: 34px; padding: 0 12px; color: #174f7a; border: 1px solid #bfcbd8; background: #fff; font-size: 10px; font-weight: 800; }
+
+.customer-orders { display: grid; }
+.customer-orders article { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; padding: 16px 18px; border-bottom: 1px solid #e3e8ee; }
+.customer-orders article div { display: grid; }
+.customer-orders article span { color: #748399; font-size: 9px; }
+.customer-orders article b { color: #17324d; font-size: 11px; }
+.customer-orders article button { display: flex; align-items: center; gap: 4px; color: #174f7a; border: 0; background: transparent; font-size: 9px; font-weight: 800; }
+.customer-orders article button svg { width: 13px; }
+
+.customer-notifications { display: grid; }
+.customer-notifications article { padding: 16px 18px; border-bottom: 1px solid #e3e8ee; }
+.customer-notifications b { color: #17324d; font-size: 12px; }
+.customer-notifications p { margin: 5px 0; color: #64758a; font-size: 11px; }
+.customer-notifications span { color: #748399; font-size: 9px; }
+
+@media (max-width: 760px) {
+  .customer-track-card form > div { grid-template-columns: 1fr; }
+  .customer-track-card form button { min-height: 42px; border-radius: 0 0 3px 3px; }
+  .customer-shipment-meta { grid-template-columns: 1fr 1fr; }
+  .customer-shipment-meta button { grid-column: 1/-1; }
+  .customer-help { grid-template-columns: 24px 1fr; }
+  .customer-help button { grid-column: 1/-1; }
+  .customer-orders article { grid-template-columns: 1fr 1fr; }
+}
 
 .console-heading-actions { display: flex; gap: 8px; }
 .console-secondary {

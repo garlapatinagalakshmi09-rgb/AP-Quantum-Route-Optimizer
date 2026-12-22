@@ -76,6 +76,127 @@ function StatusPill({ status }) {
   return <span className={`status-pill ${statusClass}`}>{status}</span>;
 }
 
+function CustomerWorkspace({ activeNav }) {
+  const [trackingNumber, setTrackingNumber] = React.useState("");
+  const [trackingResult, setTrackingResult] = React.useState(null);
+
+  function trackConsignment(event) {
+    event.preventDefault();
+    const reference = trackingNumber.trim();
+    if (!reference) {
+      setTrackingResult({ type: "error", message: "Enter a shipment reference." });
+      return;
+    }
+    setTrackingResult({
+      type: "success",
+      reference,
+      status: reference.toUpperCase() === "QT-24891" ? "In transit" : "Record found"
+    });
+  }
+
+  if (activeNav === "My orders") {
+    return (
+      <div className="customer-workspace">
+        <section className="customer-heading">
+          <p className="console-breadcrumb">Customer account / My orders</p>
+          <h1>My orders</h1>
+          <p>Service requests and freight orders linked to your account.</p>
+        </section>
+        <section className="customer-orders">
+          {[
+            ["QT-24891", "Vijayawada → Guntur", "In transit", "Expected today"],
+            ["QT-24882", "Tenali → Vijayawada", "Delivered", "Delivered 20 Dec"]
+          ].map(([reference, route, status, timing]) => (
+            <article key={reference}>
+              <div><span>Order reference</span><b>{reference}</b></div>
+              <div><span>Route</span><b>{route}</b></div>
+              <div><span>Status</span><b>{status}</b></div>
+              <div><span>{timing}</span><button type="button">View details <ChevronRight /></button></div>
+            </article>
+          ))}
+        </section>
+      </div>
+    );
+  }
+
+  if (activeNav === "Notifications") {
+    return (
+      <div className="customer-workspace">
+        <section className="customer-heading">
+          <p className="console-breadcrumb">Customer account / Notifications</p>
+          <h1>Notifications</h1>
+          <p>Updates for your consignments and account.</p>
+        </section>
+        <section className="customer-notifications">
+          <article><b>QT-24891 movement update</b><p>The consignment is in transit through the Guntur corridor.</p><span>Today, 10:18</span></article>
+          <article><b>Weather advisory</b><p>Heavy rain may affect selected coastal routes.</p><span>Yesterday</span></article>
+        </section>
+      </div>
+    );
+  }
+
+  return (
+    <div className="customer-workspace">
+      <section className="customer-heading">
+        <p className="console-breadcrumb">Customer account / Track shipment</p>
+        <h1>Track your consignment</h1>
+        <p>Enter a shipment reference to view its latest recorded status.</p>
+      </section>
+
+      <section className="customer-track-card">
+        <form onSubmit={trackConsignment}>
+          <label htmlFor="customer-tracking">Shipment reference</label>
+          <div>
+            <input
+              id="customer-tracking"
+              value={trackingNumber}
+              onChange={event => setTrackingNumber(event.target.value)}
+              placeholder="Example: QT-24891"
+            />
+            <button type="submit">Track consignment</button>
+          </div>
+        </form>
+        {trackingResult && (
+          <div className={trackingResult.type === "error" ? "tracking-message error" : "tracking-message"}>
+            {trackingResult.type === "error"
+              ? trackingResult.message
+              : <><b>{trackingResult.reference}</b><span>{trackingResult.status}</span></>}
+          </div>
+        )}
+      </section>
+
+      <section className="customer-current">
+        <div className="customer-section-heading">
+          <div><p>Recent consignments</p><h2>Your active shipments</h2></div>
+          <button type="button">View all orders</button>
+        </div>
+        <article className="customer-shipment-card">
+          <div className="customer-shipment-status">
+            <StatusPill status="In transit" />
+            <span>Reference QT-24891</span>
+          </div>
+          <h2>Vijayawada → Guntur</h2>
+          <p>Last update: vehicle movement reported near Guntur corridor.</p>
+          <div className="customer-progress" aria-label="Shipment progress">
+            <i style={{ width: "68%" }} />
+          </div>
+          <div className="customer-shipment-meta">
+            <div><span>Expected arrival</span><b>Today, 42 min</b></div>
+            <div><span>Assigned vehicle</span><b>QT-91</b></div>
+            <button type="button">View movement details <ChevronRight /></button>
+          </div>
+        </article>
+      </section>
+
+      <section className="customer-help">
+        <Package />
+        <div><b>Need help with this consignment?</b><p>Contact the logistics service desk or review support notices.</p></div>
+        <button type="button">Get help</button>
+      </section>
+    </div>
+  );
+}
+
 function PublicUtility({ openPublicView }) {
   return (
     <div className="public-utility">
@@ -405,12 +526,17 @@ export default function App() {
                 </div>
               </div>
               <div className="business-steps">
-                <p>QUICK ACCESS</p>
-                <ol>
-                  <li><span>1</span><div><b>Citizen / business services</b><small>Applications and service requests</small></div></li>
-                  <li><span>2</span><div><b>Track consignment</b><small>Check status and latest update</small></div></li>
-                  <li><span>3</span><div><b>Notices and advisories</b><small>Weather, road and service information</small></div></li>
-                </ol>
+                <p>SERVICE STATUS · 22 DECEMBER 2026</p>
+                <div className="service-status-row">
+                  <b>Online services</b><span>Available</span>
+                </div>
+                <div className="service-status-row">
+                  <b>Road advisories</b><span className="advisory">1 active</span>
+                </div>
+                <div className="service-status-row">
+                  <b>Network coverage</b><span>36 states / UTs</span>
+                </div>
+                <small>Service status is demonstration data and is updated periodically.</small>
               </div>
             </div>
           </div>
@@ -611,8 +737,10 @@ export default function App() {
           </div>
         </header>
 
-        <div className="page console-page">
-          {activeNav === "Users" ? (
+        <div className={session.role === "Customer" ? "page console-page customer-console" : "page console-page"}>
+          {session.role === "Customer" ? (
+            <CustomerWorkspace activeNav={activeNav} />
+          ) : activeNav === "Users" ? (
             <>
               <section className="console-heading">
                 <div>
