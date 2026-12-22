@@ -125,6 +125,75 @@ function PublicFooter() {
   );
 }
 
+const apNetworkCities = [
+  { name: "Srikakulam", lat: 18.2949, lon: 83.8938 },
+  { name: "Visakhapatnam", lat: 17.6868, lon: 83.2185 },
+  { name: "Rajahmundry", lat: 17.0005, lon: 81.8040 },
+  { name: "Vijayawada", lat: 16.5062, lon: 80.6480 },
+  { name: "Guntur", lat: 16.3067, lon: 80.4365 },
+  { name: "Amaravati", lat: 16.5417, lon: 80.5150 },
+  { name: "Nellore", lat: 14.4426, lon: 79.9865 },
+  { name: "Tirupati", lat: 13.6288, lon: 79.4192 },
+  { name: "Kurnool", lat: 15.8281, lon: 78.0373 },
+  { name: "Kadapa", lat: 14.4674, lon: 78.8241 }
+];
+
+function ApNetworkMap() {
+  const bounds = [[12.9, 76.9], [19.2, 84.9]];
+  const corridor = [
+    [17.6868, 83.2185],
+    [18.2949, 83.8938],
+    [17.0005, 81.8040],
+    [16.5062, 80.6480],
+    [16.3067, 80.4365],
+    [14.4426, 79.9865],
+    [13.6288, 79.4192]
+  ];
+
+  return (
+    <section className="ap-network-map-card" aria-label="Andhra Pradesh main city network map">
+      <div className="ap-network-map-heading">
+        <div>
+          <p className="public-section-label">Interactive network map</p>
+          <h2>Andhra Pradesh main city routes</h2>
+        </div>
+        <span>Demonstration network</span>
+      </div>
+      <MapContainer
+        center={[16.3, 80.65]}
+        zoom={7}
+        minZoom={6}
+        maxZoom={11}
+        maxBounds={bounds}
+        maxBoundsViscosity={1}
+        className="ap-network-map"
+        scrollWheelZoom
+      >
+        <TileLayer
+          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+        />
+        <Polyline positions={corridor} pathOptions={{ color: "#174f7a", weight: 4, opacity: 0.82 }} />
+        {apNetworkCities.map(city => (
+          <CircleMarker
+            key={city.name}
+            center={[city.lat, city.lon]}
+            radius={city.name === "Vijayawada" ? 8 : 6}
+            pathOptions={{ color: "#fff", fillColor: city.name === "Vijayawada" ? "#d59b22" : "#174f7a", fillOpacity: 1, weight: 2 }}
+          >
+            <Popup><b>{city.name}</b><br />Andhra Pradesh network city</Popup>
+          </CircleMarker>
+        ))}
+      </MapContainer>
+      <div className="ap-network-map-footer">
+        <span><i className="network-key primary" /> Main route corridor</span>
+        <span><i className="network-key city" /> Major city</span>
+        <p>Map for planning demonstrations; verify live road conditions separately.</p>
+      </div>
+    </section>
+  );
+}
+
 export default function App() {
   const [session, setSession] = useState(null);
   const [selectedRole, setSelectedRole] = useState("Admin");
@@ -243,6 +312,7 @@ export default function App() {
                     <p>{description}</p>
                   </article>
                 ))}
+                {publicView === "network" && <ApNetworkMap />}
                 <div className="public-detail-actions">
                   <button type="button" onClick={() => openPublicView("home")}>Return to home</button>
                   {publicView !== "notifications" && <button type="button" className="secondary" onClick={() => openPublicView("signin")}>Go to sign in</button>}
