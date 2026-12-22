@@ -87,6 +87,7 @@ export default function App() {
   const [signInError, setSignInError] = useState("");
   const [consoleNotice, setConsoleNotice] = useState("");
   const [shipmentView, setShipmentView] = useState("All shipments");
+  const [selectedShipment, setSelectedShipment] = useState(null);
 
   const visibleShipments = useMemo(() => {
     const normalized = query.trim().toLowerCase();
@@ -434,7 +435,7 @@ export default function App() {
                           <td>{shipment.driver}<small>Vehicle QT-{shipment.id.slice(-2)}</small></td>
                           <td><StatusPill status={shipment.status} /></td>
                           <td>{shipment.eta}</td>
-                          <td><button type="button" className="row-action" onClick={() => setConsoleNotice(`Opened details for ${shipment.id}.`)}>View</button></td>
+                          <td><button type="button" className="row-action" onClick={() => setSelectedShipment(shipment)}>View</button></td>
                         </tr>
                       ))}
                     </tbody>
@@ -442,6 +443,50 @@ export default function App() {
                   {visibleShipments.length === 0 && <p className="no-results">No shipments match “{query}”.</p>}
                 </div>
               </section>
+
+              {selectedShipment && (
+                <div className="detail-overlay" role="presentation" onMouseDown={event => {
+                  if (event.target === event.currentTarget) setSelectedShipment(null);
+                }}>
+                  <section className="shipment-detail" role="dialog" aria-modal="true" aria-labelledby="shipment-detail-title">
+                    <header>
+                      <div>
+                        <p className="console-breadcrumb">Consignment record</p>
+                        <h2 id="shipment-detail-title">{selectedShipment.id}</h2>
+                      </div>
+                      <button type="button" onClick={() => setSelectedShipment(null)} aria-label="Close shipment details"><X /></button>
+                    </header>
+                    <div className="shipment-detail-status">
+                      <StatusPill status={selectedShipment.status} />
+                      <span>Expected arrival: <b>{selectedShipment.eta}</b></span>
+                    </div>
+                    <div className="shipment-detail-grid">
+                      <dl>
+                        <dt>Customer / consignor</dt><dd>{selectedShipment.customer}</dd>
+                        <dt>Route</dt><dd>{selectedShipment.route}</dd>
+                        <dt>Driver</dt><dd>{selectedShipment.driver}</dd>
+                      </dl>
+                      <dl>
+                        <dt>Vehicle</dt><dd>QT-{selectedShipment.id.slice(-2)}</dd>
+                        <dt>Movement type</dt><dd>Road freight</dd>
+                        <dt>Reference status</dt><dd>{selectedShipment.status}</dd>
+                      </dl>
+                    </div>
+                    <div className="shipment-timeline">
+                      <h3>Movement timeline</h3>
+                      <ol>
+                        <li className="complete"><span /><div><b>Consignment recorded</b><small>22 Dec · 08:10</small></div></li>
+                        <li className="complete"><span /><div><b>Driver and vehicle assigned</b><small>22 Dec · 08:35</small></div></li>
+                        <li className={selectedShipment.status === "Delivered" ? "complete" : "current"}><span /><div><b>{selectedShipment.status === "Delivered" ? "Delivered" : "Movement in progress"}</b><small>{selectedShipment.status === "Delivered" ? "22 Dec · 14:20" : "Latest system update"}</small></div></li>
+                      </ol>
+                    </div>
+                    <footer>
+                      <button type="button" className="console-secondary" onClick={() => setSelectedShipment(null)}>Close</button>
+                      <button type="button" className="console-primary" onClick={() => setConsoleNotice(`Action opened for ${selectedShipment.id}.`)}>Open actions</button>
+                    </footer>
+                  </section>
+                </div>
+              )}
 
               <section className="shipment-summary">
                 <article><h2>Register summary</h2><p>Current demonstration reporting period</p></article>
