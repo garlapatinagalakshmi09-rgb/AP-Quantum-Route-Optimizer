@@ -685,7 +685,7 @@ td b { color: #34364b; }
 .three-column a { color: #174f7a; font-size: 12px; font-weight: 700; }
 
 .public-login { padding: 48px 0; background: #17324d; color: #fff; }
-.login-grid { display: grid; grid-template-columns: 1fr 1.2fr auto; align-items: center; gap: 28px; }
+.login-grid { display: grid; grid-template-columns: 330px 1fr; align-items: center; gap: 28px; }
 .login-grid h2 { margin-bottom: 8px; color: #fff; }
 .login-grid > div:first-child p:last-child { color: #c5d2df; font-size: 12px; line-height: 1.5; }
 .login-grid .public-section-label { color: #89badf; }
@@ -699,6 +699,53 @@ td b { color: #34364b; }
 .public-role svg { width: 14px; }
 .public-enter { height: 54px; display: flex; align-items: center; gap: 7px; color: #17324d; border: 0; border-radius: 3px; background: #fff; font-weight: 800; }
 .public-enter svg { width: 16px; }
+
+.public-signin-form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+  min-width: 480px;
+}
+
+.public-signin-form .public-role-list {
+  grid-column: 1 / -1;
+}
+
+.public-signin-form label {
+  display: grid;
+  gap: 5px;
+  color: #d9e4ef;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.public-signin-form input {
+  height: 40px;
+  padding: 0 10px;
+  color: #17324d;
+  border: 1px solid #aebed0;
+  border-radius: 3px;
+  background: #fff;
+}
+
+.public-signin-form .public-enter {
+  grid-column: 1 / -1;
+  width: 100%;
+  justify-content: center;
+}
+
+.signin-error {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: #ffd4d8;
+  font-size: 10px;
+}
+
+.demo-signin-note {
+  grid-column: 1 / -1;
+  color: #b9c9d8;
+  font-size: 9px;
+}
 
 .public-footer { padding: 28px 0; color: #c5d2df; background: #10283e; font-size: 11px; }
 .public-footer > div { display: grid; grid-template-columns: 1fr 2fr auto; align-items: center; gap: 20px; }
@@ -738,5 +785,10 @@ td b { color: #34364b; }
   .three-column { grid-template-columns: 1fr; gap: 18px; }
   .public-role-list { grid-template-columns: 1fr; }
   .public-enter { width: 100%; justify-content: center; }
+  .public-signin-form { min-width: 0; grid-template-columns: 1fr; }
+  .public-signin-form .public-role-list,
+  .public-signin-form .public-enter,
+  .signin-error,
+  .demo-signin-note { grid-column: 1; }
   .public-footer > div { grid-template-columns: 1fr; }
 }

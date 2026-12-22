@@ -82,6 +82,9 @@ export default function App() {
   const [activeNav, setActiveNav] = useState("Overview");
   const [menuOpen, setMenuOpen] = useState(false);
   const [query, setQuery] = useState("");
+  const [signInEmail, setSignInEmail] = useState("");
+  const [signInPassword, setSignInPassword] = useState("");
+  const [signInError, setSignInError] = useState("");
 
   const visibleShipments = useMemo(() => {
     const normalized = query.trim().toLowerCase();
@@ -95,6 +98,16 @@ export default function App() {
   function enterDemo() {
     setSession({ name: "Demo User", role: selectedRole });
     setActiveNav(navByRole[selectedRole][0][0]);
+  }
+
+  function submitDemoSignIn(event) {
+    event.preventDefault();
+    if (!signInEmail.trim() || !signInPassword.trim()) {
+      setSignInError("Enter an email address and password to continue.");
+      return;
+    }
+    setSignInError("");
+    enterDemo();
   }
 
   if (!session) {
@@ -203,14 +216,20 @@ export default function App() {
         <section className="public-login" id="login">
           <div className="public-container login-grid">
             <div><p className="public-section-label">Secure access</p><h2>Staff and customer sign in</h2><p>Choose a demonstration workspace. Production access requires authenticated accounts and role permissions.</p></div>
-            <div className="public-role-list">
-              {roles.map(role => (
-                <button type="button" key={role.id} className={selectedRole === role.id ? "public-role selected" : "public-role"} onClick={() => setSelectedRole(role.id)}>
-                  <i style={{ background: role.color }} /><span><b>{role.label}</b><small>{role.detail}</small></span><ChevronRight />
-                </button>
-              ))}
-            </div>
-            <button type="button" className="public-enter" onClick={enterDemo}>Enter demo <ChevronRight /></button>
+            <form className="public-signin-form" onSubmit={submitDemoSignIn}>
+              <div className="public-role-list">
+                {roles.map(role => (
+                  <button type="button" key={role.id} className={selectedRole === role.id ? "public-role selected" : "public-role"} onClick={() => setSelectedRole(role.id)}>
+                    <i style={{ background: role.color }} /><span><b>{role.label}</b><small>{role.detail}</small></span><ChevronRight />
+                  </button>
+                ))}
+              </div>
+              <label>Email address<input type="email" value={signInEmail} onChange={event => setSignInEmail(event.target.value)} placeholder="name@example.com" /></label>
+              <label>Password<input type="password" value={signInPassword} onChange={event => setSignInPassword(event.target.value)} placeholder="Enter a demo password" /></label>
+              {signInError && <p className="signin-error" role="alert">{signInError}</p>}
+              <button type="submit" className="public-enter">Sign in to demo <ChevronRight /></button>
+              <small className="demo-signin-note">Demo only: no credentials are sent or stored. Use any email and password.</small>
+            </form>
           </div>
         </section>
 
