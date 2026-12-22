@@ -386,27 +386,83 @@ export default function App() {
             <nav className="breadcrumb" aria-label="Breadcrumb"><a href="#top">Home</a><span>/</span><b>Transport & Logistics</b></nav>
             <div className="public-hero-grid">
               <div className="public-hero-copy">
-                <p className="public-overline">FREIGHT & LOGISTICS INFORMATION</p>
-                <a className="research-badge" href="#quantum-research">
-                  <ShieldCheck size={14} />
-                  <span><b>Quantum research pilot</b><small>Route optimization research · simulated</small></span>
-                </a>
-                <h1>Transport and logistics services</h1>
-                <p>Find information, submit service requests and track eligible consignments through a single public-services demonstration portal.</p>
-                <div className="public-hero-actions">
-                  <a href="#login">Portal sign in</a>
-                  <a className="secondary" href="#request">Apply for service</a>
+                <p className="public-overline">ANDHRA PRADESH TRANSPORT & LOGISTICS PORTAL</p>
+                <h1>Information and services for people and organisations</h1>
+                <p>Find transport services, submit applications, track consignments and view operational notices from one public information portal.</p>
+                <form className="portal-search" onSubmit={event => event.preventDefault()}>
+                  <label htmlFor="portal-search">Search services, notices and information</label>
+                  <div>
+                    <Search size={19} />
+                    <input id="portal-search" placeholder="Example: consignment tracking, freight permit, network coverage" />
+                    <button type="submit">Search</button>
+                  </div>
+                </form>
+                <div className="popular-searches">
+                  <span>Popular:</span>
+                  <a href="#track">Track consignment</a>
+                  <a href="#request">Transport enquiry</a>
+                  <a href="#coverage">Service network</a>
                 </div>
               </div>
               <div className="business-steps">
-                <p>QUICK SERVICES</p>
+                <p>QUICK ACCESS</p>
                 <ol>
-                  <li><span>1</span><div><b>Apply for service</b><small>Submit origin, destination and load details</small></div></li>
-                  <li><span>2</span><div><b>Track application</b><small>View application or consignment status</small></div></li>
-                  <li><span>3</span><div><b>Access notifications</b><small>View service notices and advisories</small></div></li>
+                  <li><span>1</span><div><b>Citizen / business services</b><small>Applications and service requests</small></div></li>
+                  <li><span>2</span><div><b>Track consignment</b><small>Check status and latest update</small></div></li>
+                  <li><span>3</span><div><b>Notices and advisories</b><small>Weather, road and service information</small></div></li>
                 </ol>
               </div>
             </div>
+          </div>
+        </section>
+
+        <section className="portal-action-strip" aria-label="Primary portal actions">
+          <div className="public-container">
+            <a href="#request"><Package size={22} /><span><b>Apply for a service</b><small>Submit a transport or freight request</small></span><ChevronRight /></a>
+            <a href="#track"><Activity size={22} /><span><b>Track application / consignment</b><small>View current status and updates</small></span><ChevronRight /></a>
+            <a href="#support"><Bell size={22} /><span><b>View notifications</b><small>Read current notices and advisories</small></span><ChevronRight /></a>
+            <a href="#login"><ShieldCheck size={22} /><span><b>Portal sign in</b><small>Staff, operator and customer access</small></span><ChevronRight /></a>
+          </div>
+        </section>
+
+        <section className="portal-notice-bar" aria-label="Important notice">
+          <div className="public-container">
+            <b>Important:</b>
+            <span>Heavy rain may affect selected coastal and Guntur corridor journeys.</span>
+            <a href="#support">View advisory</a>
+          </div>
+        </section>
+
+        <section className="public-section portal-services" id="services">
+          <div className="public-container">
+            <div className="portal-section-heading">
+              <div><p className="public-section-label">Service catalogue</p><h2>Services for citizens and organisations</h2></div>
+              <a href="#request">View all services <ChevronRight size={15} /></a>
+            </div>
+            <div className="portal-service-grid">
+              <article><Package /><div><h3>Freight transport</h3><p>Submit road freight requirements and route information.</p><a href="#request">Apply <ChevronRight /></a></div></article>
+              <article><Truck /><div><h3>Field operations</h3><p>Request transport for official field teams or equipment.</p><a href="#request">Apply <ChevronRight /></a></div></article>
+              <article><MapPinned /><div><h3>Network coverage</h3><p>View regional hubs and national route coverage.</p><button type="button" onClick={() => openPublicView("network")}>View network <ChevronRight /></button></div></article>
+              <article><Activity /><div><h3>Consignment tracking</h3><p>Check status using a valid reference number.</p><a href="#track">Track <ChevronRight /></a></div></article>
+            </div>
+          </div>
+        </section>
+
+        <section className="portal-information">
+          <div className="public-container portal-information-grid">
+            <article className="portal-notices">
+              <div className="portal-panel-heading"><h2>Latest notices</h2><a href="#support">View all</a></div>
+              <div className="notice-row"><span>22 Dec 2026</span><div><b>Weather and road advisory</b><p>Journey disruption possible along selected coastal corridors.</p></div></div>
+              <div className="notice-row"><span>20 Dec 2026</span><div><b>Network information updated</b><p>Regional hub details refreshed for planning demonstrations.</p></div></div>
+              <div className="notice-row"><span>18 Dec 2026</span><div><b>Service portal maintenance</b><p>Some demonstration functions may be unavailable during updates.</p></div></div>
+            </article>
+            <article className="portal-stats">
+              <div className="portal-panel-heading"><h2>Portal information</h2></div>
+              <div><b>36</b><span>states and UT coverage entries</span></div>
+              <div><b>13</b><span>regional hub categories</span></div>
+              <div><b>4</b><span>role-based workspaces</span></div>
+              <p>Figures are demonstration catalogue values, not confirmed operational capacity.</p>
+            </article>
           </div>
         </section>
 
