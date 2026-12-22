@@ -624,6 +624,26 @@ td b { color: #34364b; }
 .breadcrumb a { color: #174f7a; }
 .public-hero-grid { min-height: 300px; display: grid; grid-template-columns: 1fr 370px; align-items: center; gap: 70px; padding: 32px 0 52px; }
 .public-overline { margin: 0 0 12px; color: #174f7a; font-size: 11px; font-weight: 800; letter-spacing: 1.5px; }
+
+.research-badge {
+  width: fit-content;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 16px;
+  padding: 7px 9px;
+  color: #174f7a;
+  border: 1px solid #b9cad9;
+  border-radius: 3px;
+  background: #fff;
+  text-decoration: none;
+}
+
+.research-badge > svg { flex: 0 0 auto; }
+.research-badge span { display: grid; }
+.research-badge b { font-size: 10px; }
+.research-badge small { color: #718198; font-size: 8px; }
+
 .public-hero-copy h1 { max-width: 660px; margin: 0 0 14px; color: #17324d; font: 800 45px/1.05 "Manrope"; letter-spacing: -1.7px; }
 .public-hero-copy > p:not(.public-overline) { max-width: 650px; color: #53667d; font-size: 16px; line-height: 1.6; }
 .public-hero-actions { display: flex; gap: 10px; margin-top: 24px; }
@@ -706,6 +726,24 @@ td b { color: #34364b; }
 .three-column h2 { margin-bottom: 8px; }
 .three-column p:not(.public-section-label) { color: #64758a; font-size: 13px; line-height: 1.55; }
 .three-column a { color: #174f7a; font-size: 12px; font-weight: 700; }
+
+.quantum-research {
+  border-top: 1px solid #dce3eb;
+  border-bottom: 1px solid #dce3eb;
+  background: #f7f9fb;
+}
+
+.quantum-research-inner {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 50px;
+  padding-top: 26px;
+  padding-bottom: 26px;
+}
+
+.quantum-research h2 { margin: 0; color: #17324d; font: 800 22px "Manrope"; }
+.quantum-research-inner > p { margin: 0; color: #64758a; font-size: 12px; line-height: 1.55; }
 
 .public-login { padding: 48px 0; background: #17324d; color: #fff; }
 .login-grid { display: grid; grid-template-columns: 330px 1fr; align-items: center; gap: 28px; }
@@ -807,6 +845,7 @@ td b { color: #34364b; }
   .request-grid form label:first-child, .request-grid button { grid-column: auto; }
   .three-column { grid-template-columns: 1fr; gap: 18px; }
   .public-role-list { grid-template-columns: 1fr; }
+  .quantum-research-inner { grid-template-columns: 1fr; gap: 12px; }
   .public-enter { width: 100%; justify-content: center; }
   .public-signin-form { min-width: 0; grid-template-columns: 1fr; }
   .public-signin-form .public-role-list,

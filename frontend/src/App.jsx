@@ -146,6 +146,10 @@ export default function App() {
             <div className="public-hero-grid">
               <div className="public-hero-copy">
                 <p className="public-overline">BUSINESS LOGISTICS SERVICES</p>
+                <a className="research-badge" href="#quantum-research">
+                  <ShieldCheck size={14} />
+                  <span><b>Quantum research pilot</b><small>Route optimization research · simulated</small></span>
+                </a>
                 <h1>Move freight with less complexity</h1>
                 <p>Sign in to request transport, track shipments and manage deliveries for your business.</p>
                 <div className="public-hero-actions">
@@ -212,6 +216,20 @@ export default function App() {
             <article><p className="public-section-label">Support</p><h2>Get help</h2><p>Contact support, find service notices or report a problem.</p><a href="#top">View help options</a></article>
             <article><p className="public-section-label">News</p><h2>Service updates</h2><p>Road advisories and service changes are published here.</p><a href="#top">View updates</a></article>
             <article><p className="public-section-label">Careers</p><h2>Work with us</h2><p>Explore operations, driver and support opportunities.</p><a href="#top">View opportunities</a></article>
+          </div>
+        </section>
+
+        <section className="quantum-research" id="quantum-research">
+          <div className="public-container quantum-research-inner">
+            <div>
+              <p className="public-section-label">Innovation research</p>
+              <h2>Quantum-inspired route research</h2>
+            </div>
+            <p>
+              This platform investigates QAOA and classical routing approaches.
+              Current demonstrations run on classical hardware and do not establish
+              quantum advantage.
+            </p>
           </div>
         </section>
 
