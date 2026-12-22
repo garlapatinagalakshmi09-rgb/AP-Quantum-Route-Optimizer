@@ -927,6 +927,96 @@ export default function App() {
                 <div><b>63</b><span>Delivered</span></div>
               </section>
             </>
+          ) : session.role === "Admin" && activeNav === "Overview" ? (
+            <>
+              <section className="admin-command-heading">
+                <div>
+                  <p>Administration / Overview</p>
+                  <h1>Good morning, Demo User</h1>
+                  <span>Tuesday, 22 December · 10:24 AM</span>
+                </div>
+                <div className="admin-command-actions">
+                  <button type="button" className="console-secondary">Export report</button>
+                  <button type="button" className="console-primary"><Plus size={16} /> Add user</button>
+                </div>
+              </section>
+
+              <section className="admin-summary-grid">
+                <article>
+                  <span>Total users</span>
+                  <b>24</b>
+                  <small>6 administrators · 18 other roles</small>
+                </article>
+                <article className="attention">
+                  <span>Needs review</span>
+                  <b>3</b>
+                  <small>Account approvals pending</small>
+                </article>
+                <article>
+                  <span>Active sessions</span>
+                  <b>17</b>
+                  <small>Across 4 regions</small>
+                </article>
+                <article>
+                  <span>Permission changes</span>
+                  <b>2</b>
+                  <small>Awaiting administrator confirmation</small>
+                </article>
+              </section>
+
+              <section className="admin-command-layout">
+                <article className="admin-review-panel">
+                  <div className="admin-panel-heading">
+                    <div><h2>Account reviews</h2><p>Requests requiring administrator action</p></div>
+                    <button type="button" onClick={() => setActiveNav("Users")}>Open users</button>
+                  </div>
+                  <div className="admin-review-list">
+                    <button type="button" onClick={() => setActiveNav("Users")}>
+                      <span className="initials">MP</span>
+                      <div><b>Mahesh Prasad</b><small>Driver · Vijayawada</small></div>
+                      <em>Pending</em>
+                      <ChevronRight />
+                    </button>
+                    <button type="button" onClick={() => setActiveNav("Users")}>
+                      <span className="initials">AR</span>
+                      <div><b>Anita Reddy</b><small>Fleet coordinator · Guntur</small></div>
+                      <em>Role change</em>
+                      <ChevronRight />
+                    </button>
+                    <button type="button" onClick={() => setActiveNav("Users")}>
+                      <span className="initials">GF</span>
+                      <div><b>GreenLeaf Foods</b><small>Customer account · inactive</small></div>
+                      <em>Reactivation</em>
+                      <ChevronRight />
+                    </button>
+                  </div>
+                </article>
+
+                <article className="admin-access-panel">
+                  <div className="admin-panel-heading">
+                    <div><h2>Access overview</h2><p>Accounts by assigned role</p></div>
+                  </div>
+                  <div className="admin-role-bars">
+                    <div><span>Administrators</span><b>6</b><i style={{ width: "60%" }} /></div>
+                    <div><span>Operations</span><b>8</b><i style={{ width: "80%" }} /></div>
+                    <div><span>Drivers</span><b>7</b><i style={{ width: "70%" }} /></div>
+                    <div><span>Customers</span><b>3</b><i style={{ width: "30%" }} /></div>
+                  </div>
+                </article>
+              </section>
+
+              <section className="admin-activity-panel">
+                <div className="admin-panel-heading">
+                  <div><h2>Recent administration activity</h2><p>Account and permission changes</p></div>
+                  <button type="button">View audit log</button>
+                </div>
+                <div className="admin-activity-list">
+                  <div><span>10:18</span><b>K. S. Rao</b><p>Updated operations manager permissions</p></div>
+                  <div><span>09:42</span><b>Anita Reddy</b><p>Submitted role change request</p></div>
+                  <div><span>Yesterday</span><b>System</b><p>Completed scheduled access review</p></div>
+                </div>
+              </section>
+            </>
           ) : (
             <>
               {activeNav === "Overview" && (
