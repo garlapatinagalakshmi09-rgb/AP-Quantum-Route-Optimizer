@@ -276,8 +276,8 @@ export default function App() {
     <div className="app-shell">
       <aside className={menuOpen ? "sidebar open" : "sidebar"}>
         <div className="sidebar-brand">
-          <div className="brand-mark small"><Navigation size={20} /></div>
-          <div><b>QLogix</b><small>Operations</small></div>
+          <div className="brand-mark small ops-emblem">AP</div>
+          <div><b>AP Logistics</b><small>Operations console</small></div>
           <button type="button" className="close-menu" onClick={() => setMenuOpen(false)} aria-label="Close menu"><X /></button>
         </div>
         <div className="workspace-label">WORKSPACE</div>
@@ -309,9 +309,13 @@ export default function App() {
       <main className="main-area">
         <header className="topbar">
           <button type="button" className="menu-button" onClick={() => setMenuOpen(true)} aria-label="Open menu"><Menu /></button>
+          <div className="console-title">
+            <b>AP Logistics Operations</b>
+            <span>Independent demonstration portal</span>
+          </div>
           <div className="global-search">
             <Search size={17} />
-            <input value={query} onChange={event => setQuery(event.target.value)} placeholder="Search shipments, routes, drivers..." />
+            <input value={query} onChange={event => setQuery(event.target.value)} placeholder="Search records" />
           </div>
           <button type="button" className="icon-button" aria-label="Notifications"><Bell size={19} /><i /></button>
           <div className="profile">
@@ -320,88 +324,103 @@ export default function App() {
           </div>
         </header>
 
-        <div className="page">
-          <section className="page-heading">
-            <div>
-              <p className="eyebrow">LIVE OPERATIONS</p>
-              <h1>{session.role === "Customer" ? "Track your shipments" : session.role === "Driver" ? "Today’s trips" : "Operations overview"}</h1>
-              <p>Tuesday, 22 December · Andhra Pradesh network</p>
-            </div>
-            {session.role !== "Customer" && (
-              <button type="button" className="primary-button"><Plus size={17} /> New shipment</button>
-            )}
-          </section>
+        <div className="page console-page">
+          {activeNav === "Users" ? (
+            <>
+              <section className="console-heading">
+                <div>
+                  <p className="console-breadcrumb">Administration / Users</p>
+                  <h1>Users and permissions</h1>
+                  <p>Manage portal accounts, assigned roles and account status.</p>
+                </div>
+                <button type="button" className="console-primary"><Plus size={16} /> Add user</button>
+              </section>
 
-          <section className="metrics">
-            <article><span className="metric-icon purple"><Package /></span><div><small>Active shipments</small><b>128</b><em>+12.5%</em></div></article>
-            <article><span className="metric-icon orange"><Truck /></span><div><small>Fleet in service</small><b>42</b><em>86% utilized</em></div></article>
-            <article><span className="metric-icon green"><CircleCheck /></span><div><small>On-time delivery</small><b>94.8%</b><em>+2.1%</em></div></article>
-            <article><span className="metric-icon blue"><AlertTriangle /></span><div><small>Needs attention</small><b>7</b><em className="negative">3 delayed</em></div></article>
-          </section>
+              <section className="console-tabs" aria-label="User views">
+                <button type="button" className="active">All users <b>24</b></button>
+                <button type="button">Pending approval <b>3</b></button>
+                <button type="button">Inactive <b>2</b></button>
+              </section>
 
-          <section className="dashboard-grid">
-            <article className="panel network-panel">
-              <div className="panel-heading">
-                <div><p className="eyebrow">LIVE NETWORK</p><h2>Fleet movement</h2></div>
-                <span className="live-label"><i /> 42 vehicles live</span>
-              </div>
-              <MapContainer center={[16.25, 80.78]} zoom={8} className="operations-map" zoomControl={false}>
-                <ZoomControl position="topright" />
-                <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" attribution="&copy; OpenStreetMap" />
-                <Polyline positions={mapStops.map(stop => [stop.lat, stop.lon])} pathOptions={{ color: "#705cf6", weight: 5, opacity: 0.8 }} />
-                {mapStops.map(stop => (
-                  <CircleMarker
-                    key={stop.name}
-                    center={[stop.lat, stop.lon]}
-                    radius={7}
-                    pathOptions={{ color: "#fff", fillColor: "#705cf6", fillOpacity: 1, weight: 3 }}
-                  >
-                    <Popup><b>{stop.name}</b><br />Active route hub</Popup>
-                  </CircleMarker>
-                ))}
-              </MapContainer>
-              <div className="map-footer">
-                <span><i className="legend route" /> Planned route</span>
-                <span><i className="legend vehicle" /> Live vehicle</span>
-                <button type="button">Open live map <ChevronRight size={15} /></button>
-              </div>
-            </article>
+              <section className="console-panel">
+                <div className="console-panel-title">
+                  <div><h2>Portal users</h2><p>Accounts with access to this demonstration system.</p></div>
+                  <button type="button" className="console-filter">Filter <ChevronRight size={14} /></button>
+                </div>
+                <div className="table-wrap">
+                  <table className="console-table">
+                    <thead><tr><th>Name</th><th>User role</th><th>Department / region</th><th>Status</th><th>Last sign in</th><th></th></tr></thead>
+                    <tbody>
+                      <tr><td><b>K. S. Rao</b><small>rao.k@demo.ap.gov</small></td><td>Operations manager</td><td>Central region</td><td><span className="console-status active">Active</span></td><td>22 Dec, 10:18</td><td><button type="button" className="row-action">Manage</button></td></tr>
+                      <tr><td><b>Anita Reddy</b><small>anita.r@demo.ap.gov</small></td><td>Fleet coordinator</td><td>Guntur</td><td><span className="console-status active">Active</span></td><td>22 Dec, 09:42</td><td><button type="button" className="row-action">Manage</button></td></tr>
+                      <tr><td><b>Mahesh Prasad</b><small>mahesh.p@demo.ap.gov</small></td><td>Driver</td><td>Vijayawada</td><td><span className="console-status review">Pending</span></td><td>Not signed in</td><td><button type="button" className="row-action">Review</button></td></tr>
+                      <tr><td><b>GreenLeaf Foods</b><small>dispatch@greenleaf.example</small></td><td>Customer</td><td>Business account</td><td><span className="console-status inactive">Inactive</span></td><td>18 Dec, 16:03</td><td><button type="button" className="row-action">Manage</button></td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </section>
 
-            <article className="panel alerts-panel">
-              <div className="panel-heading"><div><p className="eyebrow">CONTROL CENTER</p><h2>Attention required</h2></div></div>
-              <div className="alert-list">
-                <div className="alert-item risk"><AlertTriangle /><div><b>Weather risk</b><p>Heavy rain near Guntur route corridor</p><small>10 min ago</small></div></div>
-                <div className="alert-item"><Truck /><div><b>Vehicle QT-17 delayed</b><p>Traffic delay estimated at 24 minutes</p><small>18 min ago</small></div></div>
-                <div className="alert-item"><CloudSun /><div><b>Weather watch</b><p>High winds reported in coastal region</p><small>31 min ago</small></div></div>
-              </div>
-            </article>
-          </section>
+              <section className="role-summary">
+                <article><h2>Role summary</h2><p>Review access assigned across the portal.</p></article>
+                <div><b>6</b><span>Administrators</span></div>
+                <div><b>8</b><span>Operations users</span></div>
+                <div><b>7</b><span>Drivers</span></div>
+                <div><b>3</b><span>Customers</span></div>
+              </section>
+            </>
+          ) : (
+            <>
+              <section className="console-heading">
+                <div>
+                  <p className="console-breadcrumb">Operations / {activeNav}</p>
+                  <h1>{activeNav === "Overview" ? "Operations overview" : activeNav}</h1>
+                  <p>Tuesday, 22 December · Andhra Pradesh network · Demonstration data</p>
+                </div>
+                {session.role !== "Customer" && <button type="button" className="console-primary"><Plus size={16} /> New record</button>}
+              </section>
 
-          <section className="panel shipments-panel">
-            <div className="panel-heading shipments-heading">
-              <div><p className="eyebrow">SHIPMENTS</p><h2>Recent activity</h2></div>
-              <button type="button" className="text-button">View all <ChevronRight size={15} /></button>
-            </div>
-            <div className="table-wrap">
-              <table>
-                <thead><tr><th>Shipment</th><th>Customer</th><th>Route</th><th>Driver</th><th>Status</th><th>ETA</th><th></th></tr></thead>
-                <tbody>
-                  {visibleShipments.map(shipment => (
-                    <tr key={shipment.id}>
-                      <td><b>{shipment.id}</b></td>
-                      <td>{shipment.customer}</td>
-                      <td>{shipment.route}</td>
-                      <td>{shipment.driver}</td>
-                      <td><StatusPill status={shipment.status} /></td>
-                      <td>{shipment.eta}</td>
-                      <td><button type="button" className="row-action" aria-label={`Open ${shipment.id}`}><ChevronRight /></button></td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-              {visibleShipments.length === 0 && <p className="no-results">No shipments match “{query}”.</p>}
-            </div>
-          </section>
+              <section className="console-metrics">
+                <article><small>Open consignments</small><b>128</b><span>12 require attention</span></article>
+                <article><small>Vehicles on duty</small><b>42</b><span>86% of assigned fleet</span></article>
+                <article><small>Pending approvals</small><b>7</b><span>3 overdue for review</span></article>
+                <article><small>On-time movements</small><b>94.8%</b><span>Current reporting period</span></article>
+              </section>
+
+              <section className="console-grid">
+                <article className="console-panel">
+                  <div className="console-panel-title"><div><h2>Attention required</h2><p>Items requiring a review or action.</p></div><button type="button" className="console-filter">View all</button></div>
+                  <div className="exception-list">
+                    <div><AlertTriangle /><b>Route delay</b><span>QT-17 · Guntur corridor · 24 minute estimate</span><small>18 min ago</small></div>
+                    <div><AlertTriangle /><b>Approval pending</b><span>New driver account awaiting verification</span><small>32 min ago</small></div>
+                    <div><CloudSun /><b>Weather advisory</b><span>Heavy rain reported near coastal Guntur</span><small>1 hr ago</small></div>
+                  </div>
+                </article>
+                <article className="console-panel">
+                  <div className="console-panel-title"><div><h2>Network status</h2><p>Assigned regional movements.</p></div></div>
+                  <div className="network-status">
+                    <div><b>Vijayawada</b><span>18 active</span></div>
+                    <div><b>Guntur</b><span>14 active</span></div>
+                    <div><b>Amaravati</b><span>9 active</span></div>
+                    <div><b>Tenali</b><span>6 active</span></div>
+                  </div>
+                </article>
+              </section>
+
+              <section className="console-panel">
+                <div className="console-panel-title"><div><h2>Recent consignments</h2><p>Latest records submitted or updated.</p></div><button type="button" className="console-filter">View all</button></div>
+                <div className="table-wrap">
+                  <table className="console-table">
+                    <thead><tr><th>Reference</th><th>Customer</th><th>Route</th><th>Assigned to</th><th>Status</th><th>Updated</th></tr></thead>
+                    <tbody>
+                      {visibleShipments.map(shipment => (
+                        <tr key={shipment.id}><td><b>{shipment.id}</b></td><td>{shipment.customer}</td><td>{shipment.route}</td><td>{shipment.driver}</td><td><StatusPill status={shipment.status} /></td><td>{shipment.eta}</td></tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+            </>
+          )}
         </div>
       </main>
     </div>
