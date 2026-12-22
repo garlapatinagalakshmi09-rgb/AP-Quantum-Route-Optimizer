@@ -1014,91 +1014,87 @@ export default function App() {
             </>
           ) : session.role === "Admin" && activeNav === "Overview" ? (
             <>
-              <section className="admin-command-heading">
+              {consoleNotice && (
+                <div className="console-notice" role="status">
+                  {consoleNotice}
+                  <button type="button" onClick={() => setConsoleNotice("")} aria-label="Dismiss notice"><X size={15} /></button>
+                </div>
+              )}
+              <header className="admin-overview-header">
                 <div>
                   <p>Administration / Overview</p>
-                  <h1>Good morning, Demo User</h1>
-                  <span>Tuesday, 22 December · 10:24 AM</span>
+                  <h1>System administration</h1>
+                  <span>Tuesday, 22 December 2026 · 24 active portal accounts</span>
                 </div>
-                <div className="admin-command-actions">
-                  <button type="button" className="console-secondary">Export report</button>
-                  <button type="button" className="console-primary"><Plus size={16} /> Add user</button>
+                <div>
+                  <button type="button" className="console-secondary" onClick={() => setConsoleNotice("Administration report prepared.")}>Export report</button>
+                  <button type="button" className="console-primary" onClick={() => setActiveNav("Users")}><Plus size={16} /> Manage users</button>
                 </div>
+              </header>
+
+              <section className="admin-inline-status" aria-label="Administration status">
+                <div><span>Portal users</span><b>24</b><small>6 administrators</small></div>
+                <div className="warning"><span>Pending action</span><b>3</b><small>Account reviews</small></div>
+                <div><span>Active sessions</span><b>17</b><small>Last 24 hours</small></div>
+                <div><span>Permission changes</span><b>2</b><small>Awaiting confirmation</small></div>
               </section>
 
-              <section className="admin-summary-grid">
-                <article>
-                  <span>Total users</span>
-                  <b>24</b>
-                  <small>6 administrators · 18 other roles</small>
-                </article>
-                <article className="attention">
-                  <span>Needs review</span>
-                  <b>3</b>
-                  <small>Account approvals pending</small>
-                </article>
-                <article>
-                  <span>Active sessions</span>
-                  <b>17</b>
-                  <small>Across 4 regions</small>
-                </article>
-                <article>
-                  <span>Permission changes</span>
-                  <b>2</b>
-                  <small>Awaiting administrator confirmation</small>
-                </article>
-              </section>
-
-              <section className="admin-command-layout">
-                <article className="admin-review-panel">
-                  <div className="admin-panel-heading">
-                    <div><h2>Account reviews</h2><p>Requests requiring administrator action</p></div>
-                    <button type="button" onClick={() => setActiveNav("Users")}>Open users</button>
+              <section className="admin-workspace-grid">
+                <article className="admin-work-queue">
+                  <div className="admin-work-heading">
+                    <div><h2>Work queue</h2><p>Actions requiring administrator attention</p></div>
+                    <button type="button" onClick={() => setActiveNav("Users")}>View all users</button>
                   </div>
-                  <div className="admin-review-list">
+                  <div className="admin-work-table">
+                    <div className="admin-work-row admin-work-head"><span>Account</span><span>Request</span><span>Status</span><span></span></div>
                     <button type="button" onClick={() => setActiveNav("Users")}>
-                      <span className="initials">MP</span>
-                      <div><b>Mahesh Prasad</b><small>Driver · Vijayawada</small></div>
-                      <em>Pending</em>
+                      <span><b>Mahesh Prasad</b><small>mahesh.p@demo.ap.gov</small></span>
+                      <span>Driver account approval</span>
+                      <em className="pending">Pending</em>
                       <ChevronRight />
                     </button>
                     <button type="button" onClick={() => setActiveNav("Users")}>
-                      <span className="initials">AR</span>
-                      <div><b>Anita Reddy</b><small>Fleet coordinator · Guntur</small></div>
-                      <em>Role change</em>
+                      <span><b>Anita Reddy</b><small>anita.r@demo.ap.gov</small></span>
+                      <span>Fleet coordinator role change</span>
+                      <em className="review">Review</em>
                       <ChevronRight />
                     </button>
                     <button type="button" onClick={() => setActiveNav("Users")}>
-                      <span className="initials">GF</span>
-                      <div><b>GreenLeaf Foods</b><small>Customer account · inactive</small></div>
-                      <em>Reactivation</em>
+                      <span><b>GreenLeaf Foods</b><small>dispatch@greenleaf.example</small></span>
+                      <span>Customer account reactivation</span>
+                      <em className="inactive">Inactive</em>
                       <ChevronRight />
                     </button>
                   </div>
                 </article>
 
-                <article className="admin-access-panel">
-                  <div className="admin-panel-heading">
-                    <div><h2>Access overview</h2><p>Accounts by assigned role</p></div>
+                <aside className="admin-system-panel">
+                  <div className="admin-work-heading">
+                    <div><h2>Access summary</h2><p>Assigned portal roles</p></div>
                   </div>
-                  <div className="admin-role-bars">
-                    <div><span>Administrators</span><b>6</b><i style={{ width: "60%" }} /></div>
-                    <div><span>Operations</span><b>8</b><i style={{ width: "80%" }} /></div>
-                    <div><span>Drivers</span><b>7</b><i style={{ width: "70%" }} /></div>
-                    <div><span>Customers</span><b>3</b><i style={{ width: "30%" }} /></div>
+                  <div className="admin-role-list">
+                    <div><span>Administrators</span><b>6</b></div>
+                    <div><span>Operations</span><b>8</b></div>
+                    <div><span>Drivers</span><b>7</b></div>
+                    <div><span>Customers</span><b>3</b></div>
                   </div>
-                </article>
+                  <div className="admin-system-health">
+                    <span>System status</span>
+                    <b>Operational</b>
+                    <small>Last checked 2 minutes ago</small>
+                  </div>
+                </aside>
               </section>
 
-              <section className="admin-activity-panel">
-                <div className="admin-panel-heading">
-                  <div><h2>Recent administration activity</h2><p>Account and permission changes</p></div>
-                  <button type="button">View audit log</button>
+              <section className="admin-recent-panel">
+                <div className="admin-work-heading">
+                  <div><h2>Recent administration activity</h2><p>Latest account and permission changes</p></div>
+                  <button type="button" onClick={() => setConsoleNotice("Audit log view selected.")}>View audit log</button>
                 </div>
-                <div className="admin-activity-list">
-                  <div><span>10:18</span><b>K. S. Rao</b><p>Updated operations manager permissions</p></div>
-                  <div><span>09:42</span><b>Anita Reddy</b><p>Submitted role change request</p></div>
-                  <div><span>Yesterday</span><b>System</b><p>Completed scheduled access review</p></div>
+                <div className="admin-recent-list">
+                  <div><time>10:18</time><b>K. S. Rao</b><span>Updated operations manager permissions</span></div>
+                  <div><time>09:42</time><b>Anita Reddy</b><span>Submitted a role change request</span></div>
+                  <div><time>Yesterday</time><b>System</b><span>Completed scheduled access review</span></div>
                 </div>
               </section>
             </>
