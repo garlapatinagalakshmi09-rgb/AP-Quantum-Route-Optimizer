@@ -133,10 +133,8 @@ export default function App() {
             <button type="button" className="public-menu" aria-label="Open navigation"><Menu /></button>
             <nav className="public-nav" aria-label="Main navigation">
               <a className="active" href="#top">Home</a>
-              <a href="#services">Services</a>
-              <a href="#coverage">Coverage</a>
-              <a href="#track">Track shipment</a>
-              <a href="#support">Support</a>
+              <a href="#request">Request quote</a>
+              <a href="#track">Track</a>
               <a href="#login">Sign in</a>
             </nav>
           </div>
@@ -147,17 +145,21 @@ export default function App() {
             <nav className="breadcrumb" aria-label="Breadcrumb"><a href="#top">Home</a><span>/</span><b>Services</b></nav>
             <div className="public-hero-grid">
               <div className="public-hero-copy">
-                <p className="public-overline">ANDHRA PRADESH LOGISTICS NETWORK</p>
-                <h1>Plan, dispatch and track freight services</h1>
-                <p>Access route, coverage and shipment information for public, business and logistics operations across Andhra Pradesh.</p>
+                <p className="public-overline">BUSINESS LOGISTICS SERVICES</p>
+                <h1>Move freight with less complexity</h1>
+                <p>Sign in to request transport, track shipments and manage deliveries for your business.</p>
                 <div className="public-hero-actions">
-                  <a href="#track">Track a shipment</a>
-                  <a className="secondary" href="#request">Request a service</a>
+                  <a href="#login">Sign in</a>
+                  <a className="secondary" href="#request">Request a quote</a>
                 </div>
               </div>
-              <div className="public-notice">
-                <AlertTriangle size={20} />
-                <div><b>Weather advisory</b><p>Heavy rain may affect road journeys in coastal Guntur and Krishna districts.</p><a href="#support">View travel advice</a></div>
+              <div className="business-steps">
+                <p>HOW IT WORKS</p>
+                <ol>
+                  <li><span>1</span><div><b>Sign in</b><small>Use your business account</small></div></li>
+                  <li><span>2</span><div><b>Request freight</b><small>Share route and load details</small></div></li>
+                  <li><span>3</span><div><b>Track delivery</b><small>Follow status and arrival</small></div></li>
+                </ol>
               </div>
             </div>
           </div>

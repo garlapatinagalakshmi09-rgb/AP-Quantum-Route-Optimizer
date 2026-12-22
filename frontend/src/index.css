@@ -635,6 +635,29 @@ td b { color: #34364b; }
 .public-notice p { margin: 6px 0 8px; color: #5f6d7e; font-size: 12px; line-height: 1.5; }
 .public-notice a { color: #174f7a; font-size: 11px; font-weight: 700; }
 
+.business-steps {
+  padding: 18px 20px;
+  border: 1px solid #d8e2ec;
+  background: #fff;
+  box-shadow: 0 8px 24px rgba(33,54,78,.08);
+}
+
+.business-steps > p { margin: 0 0 12px; color: #174f7a; font-size: 10px; font-weight: 800; letter-spacing: 1.2px; }
+.business-steps ol { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.business-steps li { display: grid; grid-template-columns: 28px 1fr; align-items: center; gap: 10px; }
+.business-steps li > span { width: 28px; height: 28px; display: grid; place-items: center; color: #fff; border-radius: 50%; background: #174f7a; font-size: 11px; font-weight: 800; }
+.business-steps li div { display: grid; }
+.business-steps li b { color: #263248; font-size: 12px; }
+.business-steps li small { color: #718198; font-size: 9px; }
+
+/* Keep the first screen focused; secondary information is available lower down. */
+.track-strip,
+.coverage-section,
+.support-news,
+.public-section#services {
+  display: none;
+}
+
 .track-strip { color: #fff; background: #174f7a; }
 .track-inner { min-height: 128px; display: grid; grid-template-columns: 280px 1fr; align-items: center; gap: 40px; }
 .track-inner p { margin: 0 0 4px; color: #c9dceb; font-size: 10px; font-weight: 800; letter-spacing: 1.2px; }
