@@ -1,12 +1,14 @@
-import React, { useState } from "react";
+﻿import React, { useEffect, useRef, useState } from "react";
 
 import {
+  Circle,
   MapContainer,
   TileLayer,
   CircleMarker,
   Polyline,
   Popup,
-  ZoomControl
+  ZoomControl,
+  useMap
 } from "react-leaflet";
 
 import "leaflet/dist/leaflet.css";
@@ -20,12 +22,14 @@ import {
   Activity,
   Cpu,
   Clock,
-  RefreshCw
+  RefreshCw,
+  Search,
+  X
 } from "lucide-react";
 
 const API =
   import.meta.env.VITE_API_URL ||
-  "http://127.0.0.1:5000/api";
+  "/api";
 
 // 20 Andhra Pradesh cities
 
@@ -64,6 +68,46 @@ const menuItems = [
   { name: "Weather Intelligence", icon: CloudSun }
 ];
 
+function LivePositionMarker({ position, accuracy }) {
+  const map = useMap();
+
+  useEffect(() => {
+    map.panTo(position, { animate: true, duration: 0.35 });
+  }, [map, position[0], position[1]]);
+
+  return (
+    <>
+      <Circle
+        center={position}
+        radius={accuracy}
+        pathOptions={{
+          color: "#6d5ce8",
+          fillColor: "#6d5ce8",
+          fillOpacity: 0.08,
+          opacity: 0.3,
+          weight: 1
+        }}
+      />
+      <CircleMarker
+        center={position}
+        radius={8}
+        pathOptions={{
+          color: "#ffffff",
+          fillColor: "#6d5ce8",
+          fillOpacity: 1,
+          weight: 3
+        }}
+      >
+        <Popup>
+          <strong>Your live location</strong>
+          <br />
+          Accuracy: about {Math.round(accuracy)} m
+        </Popup>
+      </CircleMarker>
+    </>
+  );
+}
+
 export default function App() {
 
   const [activePage, setActivePage] = useState("Dashboard");
@@ -78,10 +122,106 @@ export default function App() {
   const [result, setResult] = useState(null);
   const [quantumResult, setQuantumResult] = useState(null);
   const [weather, setWeather] = useState(null);
+  const [cityQuery, setCityQuery] = useState("");
+  const [liveLocation, setLiveLocation] = useState(null);
+  const [locationTracking, setLocationTracking] = useState(false);
+  const [locationError, setLocationError] = useState("");
+  const locationWatchId = useRef(null);
+
+  // REAL ROAD ROUTING DATA
+  const [classicalRoad, setClassicalRoad] = useState(null);
+  const [quantumRoad, setQuantumRoad] = useState(null);
 
   const [loading, setLoading] = useState(false);
   const [quantumLoading, setQuantumLoading] = useState(false);
+  const [weatherLoading, setWeatherLoading] = useState(false);
   const [message, setMessage] = useState("");
+  const [apiStatus, setApiStatus] = useState("checking");
+
+  async function checkBackend(showChecking = true) {
+    if (showChecking) {
+      setApiStatus("checking");
+    }
+
+    try {
+      const response = await fetch(`${API}/health`);
+      const data = await response.json();
+
+      if (!response.ok || data.status !== "healthy") {
+        throw new Error(data.error || "Backend health check failed.");
+      }
+
+      setApiStatus("online");
+    } catch {
+      setApiStatus("offline");
+    }
+  }
+
+  useEffect(() => {
+    checkBackend();
+    const healthCheck = window.setInterval(() => checkBackend(false), 15000);
+    return () => window.clearInterval(healthCheck);
+  }, []);
+
+  useEffect(() => () => {
+    if (locationWatchId.current !== null) {
+      navigator.geolocation.clearWatch(locationWatchId.current);
+    }
+  }, []);
+
+  function startLocationTracking() {
+    setLocationError("");
+
+    if (!navigator.geolocation) {
+      setLocationError("Live location is not supported by this browser.");
+      return;
+    }
+
+    locationWatchId.current = navigator.geolocation.watchPosition(
+      position => {
+        setLiveLocation({
+          latitude: position.coords.latitude,
+          longitude: position.coords.longitude,
+          accuracy: position.coords.accuracy,
+          updatedAt: new Date().toLocaleTimeString()
+        });
+        setLocationTracking(true);
+      },
+      error => {
+        const messages = {
+          1: "Location permission was denied. Allow location access in your browser to use live tracking.",
+          2: "Your location is currently unavailable. Check your device's location services.",
+          3: "Location request timed out. Try starting tracking again."
+        };
+        setLocationError(messages[error.code] || "Could not read your current location.");
+        setLocationTracking(false);
+          if (locationWatchId.current !== null) {
+            navigator.geolocation.clearWatch(locationWatchId.current);
+          }
+        locationWatchId.current = null;
+      },
+      {
+        enableHighAccuracy: true,
+        maximumAge: 5000,
+        timeout: 15000
+      }
+    );
+  }
+
+  function stopLocationTracking() {
+    if (locationWatchId.current !== null) {
+      navigator.geolocation.clearWatch(locationWatchId.current);
+      locationWatchId.current = null;
+    }
+    setLocationTracking(false);
+  }
+
+  function getRequestError(error, fallback) {
+    if (error instanceof TypeError || error instanceof SyntaxError) {
+      return "Cannot reach the Flask API. Start it from the project root with: python -m backend.app";
+    }
+    return error.message || fallback;
+  }
 
   // NAVIGATION
 
@@ -109,28 +249,26 @@ export default function App() {
   // CITY SELECTION
 
   function toggleCity(name) {
-
-    setSelected(old => {
-
-      if (old.includes(name)) {
-        return old.length > 2
-          ? old.filter(city => city !== name)
-          : old;
+    if (selected.includes(name)) {
+      if (selected.length <= 2) {
+        setMessage("Choose at least two cities for a route.");
+        return;
       }
-
-      if (old.length >= 5) {
+      setSelected(selected.filter(city => city !== name));
+    } else {
+      if (selected.length >= 5) {
         setMessage("You can select a maximum of 5 cities.");
-        return old;
+        return;
       }
+      setSelected([...selected, name]);
+    }
 
-      setMessage("");
-      return [...old, name];
-
-    });
-
+    setMessage("");
     setResult(null);
     setQuantumResult(null);
     setWeather(null);
+    setClassicalRoad(null);
+    setQuantumRoad(null);
   }
 
   // CLASSICAL AND QUANTUM OPTIMIZATION
@@ -148,6 +286,8 @@ export default function App() {
 
     setResult(null);
     setQuantumResult(null);
+    setClassicalRoad(null);
+    setQuantumRoad(null);
 
     try {
 
@@ -205,10 +345,54 @@ export default function App() {
 
       setQuantumResult(quantumData.quantum);
 
+      // FETCH REAL ROAD GEOMETRY FROM OSRM
+      const classicalOrder = data.classical.route;
+      const quantumOrder = quantumData.quantum.route;
+
+      async function fetchRoadRoute(route) {
+        if (!route || route.length < 2) {
+          return null;
+        }
+
+        const roadResponse = await fetch(
+          `${API}/road-route?cities=${encodeURIComponent(route.join(","))}`
+        );
+
+        const roadData = await roadResponse.json();
+
+        if (!roadResponse.ok || !roadData.success) {
+          throw new Error(
+            roadData.error || "Road routing unavailable."
+          );
+        }
+
+        return roadData;
+      }
+
+      const roadResults = await Promise.allSettled([
+        fetchRoadRoute(classicalOrder),
+        fetchRoadRoute(quantumOrder)
+      ]);
+
+      if (roadResults[0].status === "fulfilled") {
+        setClassicalRoad(roadResults[0].value);
+      }
+
+      if (roadResults[1].status === "fulfilled") {
+        setQuantumRoad(roadResults[1].value);
+      }
+
+      if (
+        roadResults[0].status === "rejected" ||
+        roadResults[1].status === "rejected"
+      ) {
+        console.warn("One or more OSRM routes could not be loaded.");
+      }
+
     } catch (error) {
 
       setMessage(
-        error.message || "Could not connect to backend."
+        getRequestError(error, "Could not connect to backend.")
       );
 
     } finally {
@@ -225,6 +409,7 @@ export default function App() {
 
     setMessage("");
     setWeather(null);
+    setWeatherLoading(true);
 
     try {
 
@@ -245,9 +430,11 @@ export default function App() {
     } catch (error) {
 
       setMessage(
-        error.message || "Weather service unavailable."
+        getRequestError(error, "Weather service unavailable.")
       );
 
+    } finally {
+      setWeatherLoading(false);
     }
   }
 
@@ -280,16 +467,52 @@ export default function App() {
     getCoordinates(quantumRoute);
 
   const classicalDistance =
+    classicalRoad?.distance_km ??
     result?.classical?.distance_km;
 
   const quantumDistance =
+    quantumRoad?.distance_km ??
     quantumResult?.distance_km;
+
+  const hasRoadComparison = Boolean(classicalRoad && quantumRoad);
+  const comparisonClassicalDistance = hasRoadComparison
+    ? classicalRoad.distance_km
+    : result?.classical?.distance_km;
+  const comparisonQuantumDistance = hasRoadComparison
+    ? quantumRoad.distance_km
+    : quantumResult?.distance_km;
+  const comparisonDistanceLabel = hasRoadComparison
+    ? "ROAD DISTANCE"
+    : "SOLVER DISTANCE ESTIMATE";
 
   const classicalTime =
     result?.classical?.execution_time_ms;
 
   const quantumTime =
     quantumResult?.execution_time_ms;
+  const nearestSelectedStop = liveLocation
+    ? selected
+        .map(name => {
+          const city = cities.find(item => item.name === name);
+          const radians = value => value * Math.PI / 180;
+          const latitudeDifference = radians(city.lat - liveLocation.latitude);
+          const longitudeDifference = radians(city.lon - liveLocation.longitude);
+          const haversine =
+            Math.sin(latitudeDifference / 2) ** 2 +
+            Math.cos(radians(liveLocation.latitude)) *
+              Math.cos(radians(city.lat)) *
+              Math.sin(longitudeDifference / 2) ** 2;
+          const distance = 6371 * 2 * Math.atan2(
+            Math.sqrt(haversine),
+            Math.sqrt(1 - haversine)
+          );
+          return { name, distance };
+        })
+        .sort((first, second) => first.distance - second.distance)[0]
+    : null;
+  const filteredCities = cities.filter(city =>
+    city.name.toLowerCase().includes(cityQuery.trim().toLowerCase())
+  );
 
   // MAP AND DASHBOARD
 
@@ -324,6 +547,7 @@ export default function App() {
                     : "nav"
                 }
                 onClick={() => navigateTo(item.name)}
+                aria-current={activePage === item.name ? "page" : undefined}
               >
                 <Icon size={18} />
                 <span>{item.name}</span>
@@ -368,11 +592,27 @@ export default function App() {
 
           </div>
 
-          <span className="online">
-            ● SYSTEM ONLINE
+          <span className={`online backend-${apiStatus}`} role="status">
+            <i />
+            {apiStatus === "online"
+              ? "BACKEND ONLINE"
+              : apiStatus === "checking"
+                ? "CONNECTING..."
+                : "BACKEND OFFLINE"}
           </span>
 
         </header>
+
+        {apiStatus === "offline" && (
+          <div className="backend-alert" role="alert">
+            <div>
+              <strong>Backend connection unavailable</strong>
+              <p>Start the Flask API from the project root:</p>
+              <code>python -m backend.app</code>
+            </div>
+            <button type="button" onClick={checkBackend}>RETRY</button>
+          </div>
+        )}
 
         {/* DASHBOARD STATISTICS */}
 
@@ -392,7 +632,13 @@ export default function App() {
 
           <div className="stat">
             <Zap />
-            <small>CLASSICAL DISTANCE</small>
+            <small>
+              {classicalRoad
+                ? "CLASSICAL ROAD DISTANCE"
+                : result
+                  ? "CLASSICAL DISTANCE ESTIMATE"
+                  : "CLASSICAL DISTANCE"}
+            </small>
             <strong>
               {classicalDistance != null
                 ? `${classicalDistance} km`
@@ -433,9 +679,55 @@ export default function App() {
               Choose 2 to 5 cities from Andhra Pradesh.
             </p>
 
+            <div className="city-picker-meta">
+              <span className="selection-count">
+                <MapPin size={15} />
+                {selected.length} of 5 stops selected
+              </span>
+              <span className="selection-hint">Minimum 2</span>
+            </div>
+
+            <div className="selected-cities" aria-label="Selected cities">
+              {selected.map((name, index) => (
+                <button
+                  key={name}
+                  type="button"
+                  className="selected-city"
+                  onClick={() => toggleCity(name)}
+                  aria-label={`Remove ${name} from route`}
+                  title={`Remove ${name}`}
+                  disabled={selected.length <= 2}
+                >
+                  <span>{index + 1}</span>
+                  {name}
+                  <X size={14} />
+                </button>
+              ))}
+            </div>
+
+            <label className="city-search">
+              <Search size={17} aria-hidden="true" />
+              <input
+                type="search"
+                value={cityQuery}
+                onChange={event => setCityQuery(event.target.value)}
+                placeholder="Search Andhra Pradesh cities"
+                aria-label="Search cities"
+              />
+              {cityQuery && (
+                <button
+                  type="button"
+                  onClick={() => setCityQuery("")}
+                  aria-label="Clear city search"
+                >
+                  <X size={15} />
+                </button>
+              )}
+            </label>
+
             <div className="city-list">
 
-              {cities.map(city => (
+              {filteredCities.map(city => (
 
                 <button
                   key={city.name}
@@ -448,7 +740,7 @@ export default function App() {
                   onClick={() => toggleCity(city.name)}
                 >
 
-                  <span>
+                  <span className="city-select-mark">
                     {selected.includes(city.name) ? "✓" : "+"}
                   </span>
 
@@ -459,6 +751,12 @@ export default function App() {
                 </button>
 
               ))}
+
+              {filteredCities.length === 0 && (
+                <p className="empty-search">
+                  No cities match “{cityQuery}”. Try another search.
+                </p>
+              )}
 
             </div>
 
@@ -479,11 +777,13 @@ export default function App() {
             <button
               className="secondary"
               onClick={checkWeather}
-              disabled={loading || quantumLoading}
+              disabled={loading || quantumLoading || weatherLoading}
             >
 
-              <CloudSun size={18} />
-              CHECK WEATHER
+              {weatherLoading
+                ? <RefreshCw className="spin" size={18} />
+                : <CloudSun size={18} />}
+              {weatherLoading ? "LOADING WEATHER..." : "CHECK WEATHER"}
 
             </button>
 
@@ -513,6 +813,45 @@ export default function App() {
               Interactive route visualization across Andhra Pradesh.
             </p>
 
+            <div className="location-controls">
+              <div>
+                <span className={locationTracking ? "location-status active" : "location-status"}>
+                  <i />
+                  {locationTracking ? "LIVE LOCATION ON" : "LIVE LOCATION OFF"}
+                </span>
+                <p>Your location stays in this browser and is never sent to the API.</p>
+              </div>
+              <button
+                type="button"
+                className={locationTracking ? "location-button stop" : "location-button"}
+                onClick={locationTracking ? stopLocationTracking : startLocationTracking}
+              >
+                <MapPin size={16} />
+                {locationTracking ? "STOP TRACKING" : "TRACK MY LOCATION"}
+              </button>
+            </div>
+
+            {locationError && (
+              <p className="error location-error" role="alert">{locationError}</p>
+            )}
+
+            {liveLocation && (
+              <div className="location-readout" role="status" aria-live="polite">
+                <span>
+                  <b>GPS accuracy</b>
+                  +/- {Math.round(liveLocation.accuracy)} m
+                </span>
+                <span>
+                  <b>Nearest selected stop</b>
+                  {nearestSelectedStop.name} · {nearestSelectedStop.distance.toFixed(1)} km direct
+                </span>
+                <span>
+                  <b>Last update</b>
+                  {liveLocation.updatedAt}
+                </span>
+              </div>
+            )}
+
             <MapContainer
               center={[16.5, 80.6]}
               zoom={7}
@@ -534,14 +873,25 @@ export default function App() {
                 noWrap={true}
               />
 
+              {liveLocation && (
+                <LivePositionMarker
+                  position={[liveLocation.latitude, liveLocation.longitude]}
+                  accuracy={liveLocation.accuracy}
+                />
+              )}
+
               {/* CLASSICAL ROUTE */}
 
               {classicalCoordinates.length > 1 && (
 
                 <Polyline
-                  positions={classicalCoordinates}
+                  positions={
+                    classicalRoad?.geometry?.length > 1
+                      ? classicalRoad.geometry
+                      : classicalCoordinates
+                  }
                   pathOptions={{
-                    color: "#762F43",
+                    color: "#6654dc",
                     weight: 5,
                     opacity: 0.95
                   }}
@@ -554,9 +904,13 @@ export default function App() {
               {quantumCoordinates.length > 1 && (
 
                 <Polyline
-                  positions={quantumCoordinates}
+                  positions={
+                    quantumRoad?.geometry?.length > 1
+                      ? quantumRoad.geometry
+                      : quantumCoordinates
+                  }
                   pathOptions={{
-                    color: "#C58A98",
+                    color: "#ef9b6b",
                     weight: 5,
                     opacity: 1,
                     dashArray: "10 8"
@@ -632,8 +986,17 @@ export default function App() {
 
             <p className="map-note">
               India-only map navigation. Classical route:
-              Burgundy. Quantum route: Dusty Rose.
-              Distances currently use straight-line city coordinates.
+              Violet. Quantum route: Amber.
+              Road geometry and distance are provided by OSRM /
+              OpenStreetMap when available.
+              {classicalRoad && (
+                <> Classical estimated driving time:
+                  {" "}{classicalRoad.duration_minutes} minutes.</>
+              )}
+              {quantumRoad && (
+                <> Quantum estimated driving time:
+                  {" "}{quantumRoad.duration_minutes} minutes.</>
+              )}
             </p>
 
           </div>
@@ -661,10 +1024,13 @@ export default function App() {
           <button
             className="secondary"
             onClick={checkWeather}
+            disabled={weatherLoading}
           >
 
-            <CloudSun size={18} />
-            CHECK WEATHER
+            {weatherLoading
+              ? <RefreshCw className="spin" size={18} />
+              : <CloudSun size={18} />}
+            {weatherLoading ? "LOADING WEATHER..." : "CHECK WEATHER"}
 
           </button>
 
@@ -723,8 +1089,18 @@ export default function App() {
                 </div>
 
                 <p>
-                  Distance: <b>{classicalDistance} km</b>
+                  {classicalRoad
+                    ? "Driving distance (OSRM):"
+                    : "Straight-line distance estimate:"}
+                  {" "}<b>{classicalDistance} km</b>
                 </p>
+
+                {classicalRoad && (
+                  <p>
+                    Optimizer estimate:{" "}
+                    <b>{result.classical.distance_km} km</b>
+                  </p>
+                )}
 
                 <p>
                   Execution: <b>{classicalTime} ms</b>
@@ -768,13 +1144,12 @@ export default function App() {
                 <h3>Quantum simulation running...</h3>
 
                 <p>
-                  Executing QAOA circuit on Qiskit Aer.
+                  Simulating the QAOA statevector and optimizing circuit parameters.
                 </p>
 
               </div>
 
-            ) : quantumResult ? (
-
+             ) : quantumResult ? (
               <div className="quantum">
 
                 <BrainCircuit size={42} />
@@ -782,39 +1157,63 @@ export default function App() {
                 <h3>Quantum simulation completed</h3>
 
                 <p>
-                  Distance: <b>{quantumDistance} km</b>
+                  {quantumRoad
+                    ? "Driving distance (OSRM):"
+                    : "Straight-line distance estimate:"}
+                  {" "}<b>{quantumDistance} km</b>
+                </p>
+                {quantumRoad && (
+                  <p>
+                    Optimizer estimate:{" "}
+                    <b>{quantumResult.distance_km} km</b>
+                  </p>
+                )}
+                <p>Execution time: <b>{quantumTime} ms</b></p>
+                <p>Qubits: <b>{quantumResult.qubits}</b></p>
+                <p>QAOA layers: <b>{quantumResult.layers}</b></p>
+                <p>Circuit depth: <b>{quantumResult.circuit_depth}</b></p>
+                <p>Optimizer iterations: <b>{quantumResult.iterations}</b></p>
+                <p>Measurement shots: <b>{quantumResult.shots}</b></p>
+
+                <p>
+                  Encoding: <b>{quantumResult.encoding || "One-hot encoding"}</b>
                 </p>
 
                 <p>
-                  Execution: <b>{quantumTime} ms</b>
+                  Direct valid measurement probability:
+                  <b>
+                    {(Number(quantumResult.valid_measurement_probability || 0) * 100).toFixed(2)}%
+                  </b>
                 </p>
 
                 <p>
-                  Qubits: <b>{quantumResult.qubits}</b>
+                  Repaired optimal solution probability:
+                  <b>
+                    {(Number(quantumResult.repaired_optimal_solution_probability || 0) * 100).toFixed(2)}%
+                  </b>
                 </p>
 
                 <p>
-                  QAOA layers: <b>{quantumResult.layers}</b>
+                  Optimality gap:
+                  <b>
+                    {Number(quantumResult.optimality_gap_percent || 0).toFixed(2)}%
+                  </b>
                 </p>
 
                 <p>
-                  Circuit depth: <b>{quantumResult.circuit_depth}</b>
+                  Decoding:
+                  <b>{quantumResult.decoding_method || "Not available"}</b>
                 </p>
 
                 <p>
-                  Iterations: <b>{quantumResult.iterations}</b>
+                  Solution source:
+                  <b>{quantumResult.solution_source || "Not available"}</b>
                 </p>
 
-                <p>
-                  Measurement shots: <b>{quantumResult.shots}</b>
-                </p>
-
-                <p className="map-note">
-                  {quantumResult.method}
-                </p>
+                <p className="map-note">{quantumResult.method}</p>
+                <p className="map-note">{quantumResult.note}</p>
 
               </div>
-
             ) : (
 
               <div className="quantum">
@@ -842,70 +1241,97 @@ export default function App() {
 
           <section className="panel comparison">
 
-            <p className="eyebrow">
-              PERFORMANCE ANALYTICS
-            </p>
+            <p className="eyebrow">PERFORMANCE ANALYTICS</p>
 
-            <h2>Classical vs Quantum comparison</h2>
+            <h2>Classical vs Quantum Comparison</h2>
 
             <div className="stats">
 
               <div className="stat">
                 <Route />
-                <small>CLASSICAL DISTANCE</small>
-                <strong>{classicalDistance} km</strong>
+                <small>CLASSICAL {comparisonDistanceLabel}</small>
+                <strong>{comparisonClassicalDistance} km</strong>
               </div>
 
               <div className="stat">
                 <BrainCircuit />
-                <small>QUANTUM DISTANCE</small>
-                <strong>{quantumDistance} km</strong>
+                <small>QAOA {comparisonDistanceLabel}</small>
+                <strong>{comparisonQuantumDistance} km</strong>
               </div>
 
               <div className="stat">
                 <Clock />
-                <small>CLASSICAL TIME</small>
+                <small>CLASSICAL EXECUTION</small>
                 <strong>{classicalTime} ms</strong>
               </div>
 
               <div className="stat">
                 <Cpu />
-                <small>QUANTUM TIME</small>
+                <small>QAOA SIMULATION TIME</small>
                 <strong>{quantumTime} ms</strong>
+              </div>
+
+              <div className="stat">
+                <BrainCircuit />
+                <small>QUBITS USED</small>
+                <strong>{quantumResult.qubits}</strong>
+              </div>
+
+              <div className="stat">
+                <Route />
+                <small>OPTIMALITY GAP</small>
+                <strong>
+                  {Number(quantumResult.optimality_gap_percent || 0).toFixed(2)}%
+                </strong>
               </div>
 
             </div>
 
-            <h3>Quantum route</h3>
+            <h3>QAOA Optimized Route</h3>
 
             <div className="route-list">
-
               {quantumRoute.map((city, index) => (
-
                 <div key={`${city}-${index}`}>
                   {index + 1}. {city}
                 </div>
-
               ))}
-
             </div>
+
+            <h3>Solution Quality</h3>
+
+            <p>
+              Direct valid measurement probability:
+              <b>
+                {(Number(quantumResult.valid_measurement_probability || 0) * 100).toFixed(2)}%
+              </b>
+            </p>
+
+            <p>
+              Repaired optimal solution probability:
+              <b>
+                {(Number(quantumResult.repaired_optimal_solution_probability || 0) * 100).toFixed(2)}%
+              </b>
+            </p>
 
             <p>
               Distance difference:
               <b>
-                {" "}
                 {Math.abs(
-                  classicalDistance - quantumDistance
+                  Number(comparisonClassicalDistance || 0) -
+                  Number(comparisonQuantumDistance || 0)
                 ).toFixed(2)} km
               </b>
             </p>
 
             <p className="map-note">
-              Experimental comparison between a classical
-              exact-permutation solver and a QAOA-inspired
-              quantum-circuit simulation. The simulator runs
-              on classical hardware. No quantum advantage
-              is established.
+              Road distances come from OSRM when both routes are available.
+              Otherwise, comparison uses the solvers' straight-line estimates.
+              The classical solver uses exact permutation search.
+              The QAOA-inspired solver uses one-hot penalty encoding,
+              simulated statevector evolution, and classical Hungarian
+              assignment for constraint-aware post-processing when needed.
+              Both simulations run on classical hardware.
+              Quantum advantage has not been established.
             </p>
 
           </section>
@@ -917,6 +1343,25 @@ export default function App() {
         </footer>
 
       </main>
+
+      <nav className="mobile-nav" aria-label="Main navigation">
+        {menuItems.map(item => {
+          const Icon = item.icon;
+          return (
+            <button
+              key={item.name}
+              type="button"
+              className={activePage === item.name ? "mobile-nav-item active" : "mobile-nav-item"}
+              onClick={() => navigateTo(item.name)}
+              aria-current={activePage === item.name ? "page" : undefined}
+              aria-label={item.name}
+            >
+              <Icon size={19} />
+              <span>{item.name === "Route Optimizer" ? "Routes" : item.name === "Weather Intelligence" ? "Weather" : item.name === "Quantum Engine" ? "Quantum" : item.name}</span>
+            </button>
+          );
+        })}
+      </nav>
 
     </div>
 

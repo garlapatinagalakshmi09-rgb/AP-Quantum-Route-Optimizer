@@ -1,5 +1,6 @@
-from flask import Flask, jsonify, request
+﻿from flask import Flask, jsonify, request
 from flask_cors import CORS
+import os
 import traceback
 
 from backend.classical.route_solver import CITIES, optimize_classical
@@ -11,7 +12,12 @@ from backend.services.weather import get_weather
 
 
 app = Flask(__name__)
-CORS(app)
+cors_origins = [
+    origin.strip()
+    for origin in os.environ.get("CORS_ORIGINS", "*").split(",")
+    if origin.strip()
+]
+CORS(app, origins=cors_origins)
 
 
 # ----------------------------------
@@ -114,8 +120,8 @@ def quantum_optimize():
             selected,
             shots=1024,
             layers=2,
-            restarts=5,
-            max_iterations=250
+            restarts=2,
+            max_iterations=60
         )
 
         return jsonify({
@@ -186,6 +192,50 @@ def weather():
 # ----------------------------------
 # APPLICATION START
 # ----------------------------------
+
+from backend.services.distance import get_road_route
+
+# ----------------------------------
+# ROAD ROUTING API
+# ----------------------------------
+
+from backend.services.distance import get_road_route
+
+
+@app.get("/api/road-route")
+def road_route():
+
+    city_names = request.args.get("cities", "")
+
+    selected = [
+        city.strip()
+        for city in city_names.split(",")
+        if city.strip()
+    ]
+
+    try:
+        result = get_road_route(selected, CITIES)
+
+        return jsonify({
+            "success": True,
+            "cities": selected,
+            **result
+        })
+
+    except ValueError as error:
+
+        return jsonify({
+            "success": False,
+            "error": str(error)
+        }), 400
+
+    except RuntimeError as error:
+
+        return jsonify({
+            "success": False,
+            "error": str(error)
+        }), 502
+
 
 if __name__ == "__main__":
 

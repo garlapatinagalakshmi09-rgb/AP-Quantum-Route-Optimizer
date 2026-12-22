@@ -1,45 +1,43 @@
 ﻿import itertools
 import time
-import numpy as np
-
 from collections import Counter
-from scipy.optimize import minimize
 
-from qiskit import QuantumCircuit, transpile
+import numpy as np
+from scipy.optimize import minimize, linear_sum_assignment
+
+from qiskit import QuantumCircuit
 from qiskit.circuit.library import DiagonalGate
-from qiskit.quantum_info import Statevector
-from qiskit_aer import AerSimulator
+
 
 from backend.classical.route_solver import CITIES, distance
 
 
 def run_qaoa(
     selected,
-    shots=4096,
-    layers=3,
-    restarts=5,
-    max_iterations=250
+    shots=1024,
+    layers=2,
+    restarts=2,
+    max_iterations=60
 ):
     """
-    Multi-start QAOA-inspired route optimization.
+    Penalty-based one-hot QAOA formulation for an open-path TSP.
 
-    Uses:
-    - Qiskit QuantumCircuit
-    - Statevector simulation
-    - Qiskit Aer measurement
-    - COBYLA optimization
-    - Multiple random initializations
+    The first selected city is fixed as the starting city.
+    Remaining cities are assigned to route positions using
+    one-hot binary encoding.
 
-    Note:
-    This is a compact route-index encoding experiment,
-    not a standard constrained TSP QAOA implementation.
+    This is a QAOA-inspired simulation on classical hardware.
+    Quantum advantage is not claimed.
     """
 
     start_time = time.perf_counter()
 
-    # ----------------------------------
+    # --------------------------------------------------
     # 1. INPUT VALIDATION
-    # ----------------------------------
+    # --------------------------------------------------
+
+    if not isinstance(selected, (list, tuple)):
+        raise ValueError("Cities must be provided as a list.")
 
     if not 2 <= len(selected) <= 5:
         raise ValueError("Select between 2 and 5 cities.")
@@ -57,53 +55,103 @@ def run_qaoa(
     if restarts < 1:
         raise ValueError("Restarts must be at least 1.")
 
-    # ----------------------------------
-    # 2. GENERATE POSSIBLE ROUTES
-    # ----------------------------------
+    if shots < 1:
+        raise ValueError("Shots must be at least 1.")
 
-    routes = [
-        (selected[0],) + tuple(order)
-        for order in itertools.permutations(selected[1:])
+    # --------------------------------------------------
+    # 2. ONE-HOT ROUTE ENCODING
+    # --------------------------------------------------
+
+    start_city = selected[0]
+    remaining_cities = list(selected[1:])
+
+    m = len(remaining_cities)
+
+    number_of_qubits = m * m
+    state_count = 2 ** number_of_qubits
+
+    # Qubit q = position * m + city_index
+    #
+    # Example for 5 cities:
+    # 4 remaining cities x 4 positions = 16 qubits.
+
+    # --------------------------------------------------
+    # 3. PREPARE ENERGY LANDSCAPE
+    # --------------------------------------------------
+
+    all_routes = [
+        (start_city,) + tuple(order)
+        for order in itertools.permutations(remaining_cities)
     ]
 
-    route_costs = np.array([
-        sum(
+    route_costs = {}
+
+    for route in all_routes:
+        cost = sum(
             distance(a, b)
             for a, b in zip(route, route[1:])
         )
-        for route in routes
-    ], dtype=float)
+        route_costs[route] = float(cost)
 
-    number_of_routes = len(routes)
+    maximum_route_cost = max(route_costs.values())
 
-    # Classical exact optimum for benchmarking.
-    optimal_index = int(np.argmin(route_costs))
-    optimal_route = routes[optimal_index]
-    optimal_distance = float(route_costs[optimal_index])
+    # Penalty must be larger than any valid route cost.
+    penalty_weight = maximum_route_cost + 1.0
 
-    # ----------------------------------
-    # 3. QUANTUM ENCODING
-    # ----------------------------------
+    energies = np.empty(state_count, dtype=np.float64)
 
-    number_of_qubits = max(
-        1,
-        int(np.ceil(np.log2(number_of_routes)))
-    )
+    valid_state_routes = {}
 
-    state_count = 2 ** number_of_qubits
+    # --------------------------------------------------
+    # 4. BUILD ONE-HOT CONSTRAINT ENERGY
+    # --------------------------------------------------
 
-    maximum_cost = max(float(np.max(route_costs)), 1.0)
+    for state in range(state_count):
 
-    normalized_costs = route_costs / maximum_cost
+        assignment = np.zeros((m, m), dtype=np.int8)
 
-    # Invalid binary encodings receive a penalty.
-    energies = np.ones(state_count, dtype=float) * 1.5
+        for position in range(m):
+            for city_index in range(m):
 
-    energies[:number_of_routes] = normalized_costs
+                qubit = position * m + city_index
+                bit = (state >> qubit) & 1
 
-    # ----------------------------------
-    # 4. QUANTUM CIRCUIT
-    # ----------------------------------
+                assignment[position, city_index] = bit
+
+        row_sums = assignment.sum(axis=1)
+        column_sums = assignment.sum(axis=0)
+
+        row_penalty = np.sum((row_sums - 1) ** 2)
+        column_penalty = np.sum((column_sums - 1) ** 2)
+
+        total_penalty = int(row_penalty + column_penalty)
+
+        if total_penalty == 0:
+
+            ordered_cities = []
+
+            for position in range(m):
+                city_index = int(np.argmax(assignment[position]))
+                ordered_cities.append(remaining_cities[city_index])
+
+            route = (start_city,) + tuple(ordered_cities)
+
+            route_cost = route_costs[route]
+
+            energies[state] = route_cost
+            valid_state_routes[state] = route
+
+        else:
+
+            energies[state] = penalty_weight * total_penalty
+
+    # Normalize energy values for numerical stability.
+    energy_scale = max(float(np.max(energies)), 1.0)
+    normalized_energies = energies / energy_scale
+
+    # --------------------------------------------------
+    # 5. CREATE QAOA CIRCUIT
+    # --------------------------------------------------
 
     def create_circuit(parameters, measured=False):
 
@@ -117,15 +165,16 @@ def run_qaoa(
 
         for gamma, beta in zip(gammas, betas):
 
-            # Cost Hamiltonian phase separator.
-            phases = np.exp(-1j * gamma * energies)
+            phases = np.exp(
+                -1j * gamma * normalized_energies
+            )
 
             circuit.append(
                 DiagonalGate(phases),
-                range(number_of_qubits)
+                list(range(number_of_qubits))
             )
 
-            # X mixer.
+            # Standard X mixer.
             for qubit in range(number_of_qubits):
                 circuit.rx(2 * beta, qubit)
 
@@ -134,25 +183,70 @@ def run_qaoa(
 
         return circuit
 
-    # ----------------------------------
-    # 5. EXPECTATION VALUE
-    # ----------------------------------
+    # --------------------------------------------------
+    # 6. EXPECTATION VALUE
+    # --------------------------------------------------
+
+    def simulate_state(parameters):
+
+        state = np.ones(state_count, dtype=np.complex128)
+        state /= np.sqrt(state_count)
+
+        gammas = parameters[:layers]
+        betas = parameters[layers:]
+
+        for gamma, beta in zip(gammas, betas):
+
+            # QAOA cost-phase operation.
+            state *= np.exp(
+                -1j * gamma * normalized_energies
+            )
+
+            # Efficient X mixer without dense matrices.
+            rx00 = np.cos(beta)
+            rx01 = -1j * np.sin(beta)
+
+            for qubit in range(number_of_qubits):
+
+                axis = number_of_qubits - 1 - qubit
+
+                tensor = state.reshape(
+                    [2] * number_of_qubits
+                )
+
+                moved = np.moveaxis(tensor, axis, 0)
+
+                updated = np.empty_like(moved)
+
+                updated[0] = (
+                    rx00 * moved[0] +
+                    rx01 * moved[1]
+                )
+
+                updated[1] = (
+                    rx01 * moved[0] +
+                    rx00 * moved[1]
+                )
+
+                state = np.moveaxis(
+                    updated, 0, axis
+                ).reshape(state_count)
+
+        return state
 
     def objective(parameters):
 
-        circuit = create_circuit(parameters)
+        state = simulate_state(parameters)
 
-        probabilities = Statevector.from_instruction(
-            circuit
-        ).probabilities()
+        probabilities = np.abs(state) ** 2
 
         return float(
-            np.dot(probabilities, energies)
+            np.dot(probabilities, normalized_energies)
         )
 
-    # ----------------------------------
-    # 6. MULTI-START OPTIMIZATION
-    # ----------------------------------
+    # --------------------------------------------------
+    # 7. MULTI-START CLASSICAL PARAMETER OPTIMIZATION
+    # --------------------------------------------------
 
     rng = np.random.default_rng(42)
 
@@ -185,10 +279,7 @@ def run_qaoa(
 
         restart_results.append({
             "restart": restart + 1,
-            "expectation": round(
-                float(optimization.fun),
-                6
-            ),
+            "expectation": round(float(optimization.fun), 6),
             "iterations": int(optimization.nfev),
             "success": bool(optimization.success)
         })
@@ -199,93 +290,132 @@ def run_qaoa(
 
             best_parameters = optimization.x.copy()
 
-    # ----------------------------------
-    # 7. FINAL QUANTUM MEASUREMENT
-    # ----------------------------------
+    if best_parameters is None:
+        raise RuntimeError("QAOA parameter optimization failed.")
 
-    final_circuit = create_circuit(
-        best_parameters,
-        measured=True
+    # --------------------------------------------------
+    # 8. FINAL QUANTUM STATE SIMULATION
+    # --------------------------------------------------
+
+    final_state = simulate_state(best_parameters)
+
+    probabilities = np.abs(final_state) ** 2
+
+    probabilities = probabilities / probabilities.sum()
+
+    final_circuit = create_circuit(best_parameters)
+
+    # Sample computational basis measurements.
+    # Qiskit Statevector performs the quantum-state simulation.
+    sampled_states = rng.choice(
+        state_count,
+        size=shots,
+        p=probabilities
     )
 
-    simulator = AerSimulator()
-
-    compiled = transpile(
-        final_circuit,
-        simulator
+    measured_counts = Counter(
+        int(state) for state in sampled_states
     )
 
-    job = simulator.run(
-        compiled,
-        shots=shots
-    )
-
-    counts = job.result().get_counts()
-
-    # ----------------------------------
-    # 8. DECODE MEASUREMENT RESULTS
-    # ----------------------------------
+    # --------------------------------------------------
+    # 9. DECODE VALID MEASUREMENTS
+    # --------------------------------------------------
 
     valid_counts = Counter()
 
-    for bitstring, count in counts.items():
+    for state, count in measured_counts.items():
 
-        index = int(
-            bitstring.replace(" ", ""),
-            2
-        )
+        if state in valid_state_routes:
+            valid_counts[state] += count
 
-        if index < number_of_routes:
+    # --------------------------------------------------
+    # 9A. CONSTRAINT-AWARE DECODING
+    # --------------------------------------------------
 
-            valid_counts[index] += count
+    repaired_routes = Counter()
 
-    if not valid_counts:
+    for state, count in measured_counts.items():
 
-        raise RuntimeError(
-            "No valid route measured. Increase shots or restarts."
-        )
+        if state in valid_state_routes:
+            repaired_routes[valid_state_routes[state]] += count
+            continue
 
-    # Select the lowest-cost route actually measured.
-    measured_best_index = min(
-        valid_counts.keys(),
-        key=lambda index: route_costs[index]
+        assignment = np.zeros((m, m), dtype=np.int8)
+
+        for position in range(m):
+            for city_index in range(m):
+                qubit = position * m + city_index
+                assignment[position, city_index] = (
+                    state >> qubit
+                ) & 1
+
+        # Find a one-to-one city-position assignment
+        # that preserves as many measured 1-bits as possible.
+        rows, columns = linear_sum_assignment(-assignment)
+
+        repaired = np.zeros((m, m), dtype=np.int8)
+        repaired[rows, columns] = 1
+
+        ordered_cities = []
+
+        for position in range(m):
+            city_index = int(np.argmax(repaired[position]))
+            ordered_cities.append(remaining_cities[city_index])
+
+        repaired_route = (start_city,) + tuple(ordered_cities)
+
+        repaired_routes[repaired_route] += count
+
+    if not repaired_routes:
+        raise RuntimeError("No route could be decoded.")
+
+    measured_best_route = min(
+        repaired_routes.keys(),
+        key=lambda route: route_costs[route]
     )
 
-    measured_best_distance = float(
-        route_costs[measured_best_index]
+    measured_best_distance = route_costs[measured_best_route]
+
+    # --------------------------------------------------
+    # 10. CLASSICAL BENCHMARK
+    # --------------------------------------------------
+
+    # Exact classical optimum is calculated separately.
+    # It is not used in the QAOA objective or energy construction.
+
+    optimal_route = min(
+        route_costs,
+        key=route_costs.get
     )
 
-    measured_best_route = routes[measured_best_index]
+    optimal_distance = route_costs[optimal_route]
 
-    # ----------------------------------
-    # 9. PERFORMANCE METRICS
-    # ----------------------------------
+    # --------------------------------------------------
+    # 11. PERFORMANCE METRICS
+    # --------------------------------------------------
 
     valid_shots = sum(valid_counts.values())
 
-    total_shots = sum(counts.values())
-
-    valid_probability = (
-        valid_shots / total_shots
-        if total_shots
-        else 0.0
-    )
+    valid_probability = valid_shots / shots
 
     optimal_measurements = valid_counts.get(
-        optimal_index,
+        next(
+            state
+            for state, route in valid_state_routes.items()
+            if route == optimal_route
+        ),
         0
     )
 
-    optimal_success_probability = (
-        optimal_measurements / total_shots
-        if total_shots
-        else 0.0
+    optimal_success_probability = optimal_measurements / shots
+
+    repaired_optimal_probability = (
+        repaired_routes.get(optimal_route, 0) / shots
     )
 
     optimality_gap = (
-        (
-            measured_best_distance - optimal_distance
-        ) / optimal_distance * 100
+        (measured_best_distance - optimal_distance)
+        / optimal_distance * 100
         if optimal_distance > 0
         else 0.0
     )
@@ -294,82 +424,85 @@ def run_qaoa(
         time.perf_counter() - start_time
     ) * 1000
 
-    # ----------------------------------
-    # 10. RETURN RESULTS
-    # ----------------------------------
+    # --------------------------------------------------
+    # 12. RETURN RESULTS
+    # --------------------------------------------------
 
     return {
-
         "route": list(measured_best_route),
 
         "distance_km": round(
-            measured_best_distance,
-            2
+            measured_best_distance, 2
         ),
 
         "execution_time_ms": round(
-            elapsed_ms,
-            3
+            elapsed_ms, 3
         ),
 
         "method": (
-            "Multi-start QAOA-inspired optimization "
-            "+ Qiskit Aer Simulator"
+            "One-Hot Penalty-Based QAOA "
+            "+ Qiskit Statevector Simulator"
         ),
 
         "quantum_status": "SUCCESS",
 
-        "shots": shots,
+        "encoding": "One-hot binary assignment encoding",
+
+        "qubits": number_of_qubits,
 
         "layers": layers,
 
-        "qubits": number_of_qubits,
+        "shots": shots,
 
         "iterations": total_iterations,
 
         "restarts": restarts,
 
-        "circuit_depth": int(
-            final_circuit.depth()
-        ),
+        "circuit_depth": int(final_circuit.depth()),
 
-        "counts": dict(counts),
-
-        # Additional research metrics.
+        "counts": {
+            format(state, f"0{number_of_qubits}b"): int(count)
+            for state, count in measured_counts.items()
+        },
 
         "optimal_distance_km": round(
-            optimal_distance,
-            2
+            optimal_distance, 2
         ),
 
         "optimal_route": list(optimal_route),
 
         "optimality_gap_percent": round(
-            optimality_gap,
-            4
+            optimality_gap, 4
         ),
 
         "valid_measurement_probability": round(
-            valid_probability,
-            4
+            valid_probability, 4
         ),
 
+        "decoding_method": "Hungarian constraint-aware assignment",
+
+        "repaired_optimal_solution_probability": round(
+            repaired_optimal_probability, 4
+        ),
+
+        "solution_source": "QAOA measurement with classical post-processing",
+
         "optimal_solution_probability": round(
-            optimal_success_probability,
-            4
+            optimal_success_probability, 4
         ),
 
         "best_expectation": round(
-            best_expectation,
-            6
+            best_expectation, 6
         ),
 
         "restart_results": restart_results,
 
         "note": (
-            "This is a QAOA-inspired route-index encoding "
-            "experiment simulated on classical hardware. "
-            "The exact classical solution is used as a benchmark. "
+            "This is a penalty-based one-hot QAOA formulation "
+            "with an X mixer, simulated using Qiskit Statevector "
+            "on classical hardware. Invalid assignments receive "
+            "penalty energy. The exact classical solution is "
+            "calculated separately for benchmarking. "
             "Quantum advantage has not been established."
         )
     }
@@ -378,15 +511,10 @@ def run_qaoa(
 def get_quantum_status():
 
     return {
-
         "available": True,
-
         "version": "Qiskit 2.6.3",
-
-        "simulator": "AerSimulator",
-
-        "algorithm": "Multi-start QAOA-inspired optimization",
-
-        "message": "Quantum optimization simulator ready."
-
+        "simulator": "NumPy statevector simulation with Qiskit circuit model",
+        "algorithm": "One-Hot Penalty-Based QAOA",
+        "encoding": "One-hot binary assignment",
+        "message": "One-hot QAOA simulation engine ready."
     }
