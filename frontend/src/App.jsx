@@ -726,6 +726,55 @@ export default function App() {
             </>
           ) : (
             <>
+              {activeNav === "Overview" && (
+                <section className="role-task-strip" aria-label="Workspace tasks">
+                  <div>
+                    <p className="console-breadcrumb">{session.role} workspace</p>
+                    <h2>{session.role === "Admin"
+                      ? "Administration tasks"
+                      : session.role === "Operations"
+                        ? "Operations tasks"
+                        : session.role === "Driver"
+                          ? "Today’s work"
+                          : "Your services"}</h2>
+                  </div>
+                  <div className="role-task-grid">
+                    {(session.role === "Admin"
+                      ? [
+                          ["Pending account reviews", "3", "Users"],
+                          ["Permission changes", "2", "Users"],
+                          ["Access audit", "Due today", "Analytics"]
+                        ]
+                      : session.role === "Operations"
+                        ? [
+                            ["Consignment exceptions", "7", "Shipments"],
+                            ["Fleet status", "42 on duty", "Fleet"],
+                            ["Dispatch approvals", "5", "Shipments"]
+                          ]
+                        : session.role === "Driver"
+                          ? [
+                              ["Assigned trips", "4", "My trips"],
+                              ["Open shipment", "QT-24891", "Shipments"],
+                              ["Location sharing", "Off", "Live map"]
+                            ]
+                          : [
+                              ["Track consignment", "QT-24891", "Track shipment"],
+                              ["Active orders", "2", "My orders"],
+                              ["Support notices", "1", "Notifications"]
+                            ]).map(([title, value, target]) => (
+                              <button
+                                type="button"
+                                key={title}
+                                onClick={() => setActiveNav(target)}
+                              >
+                                <span>{title}</span>
+                                <b>{value}</b>
+                                <ChevronRight size={15} />
+                              </button>
+                            ))}
+                  </div>
+                </section>
+              )}
               <section className="console-heading">
                 <div>
                   <p className="console-breadcrumb">Operations / {activeNav}</p>
