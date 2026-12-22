@@ -99,54 +99,124 @@ export default function App() {
 
   if (!session) {
     return (
-      <main className="login-page">
-        <section className="login-brand">
-          <div className="brand-mark"><Navigation size={25} /></div>
-          <div>
-            <p className="brand-name">QLogix</p>
-            <p>Quantum-aware logistics command</p>
+      <main className="login-page public-page" id="top">
+        <div className="public-utility">
+          <div className="public-container">
+            <span>Independent logistics services demonstration</span>
+            <nav aria-label="Utility navigation">
+              <a href="#accessibility">Accessibility</a>
+              <a href="#support">Help</a>
+              <a href="#login">Sign in</a>
+            </nav>
+          </div>
+        </div>
+
+        <header className="public-header">
+          <div className="public-container public-header-inner">
+            <a className="public-brand" href="#top" aria-label="AP Logistics Connect home">
+              <span className="public-emblem"><Navigation size={25} /></span>
+              <span><b>AP Logistics Connect</b><small>Citizen & business services</small></span>
+            </a>
+            <button type="button" className="public-menu" aria-label="Open navigation"><Menu /></button>
+            <nav className="public-nav" aria-label="Main navigation">
+              <a className="active" href="#top">Home</a>
+              <a href="#services">Services</a>
+              <a href="#coverage">Coverage</a>
+              <a href="#track">Track shipment</a>
+              <a href="#support">Support</a>
+              <a href="#login">Sign in</a>
+            </nav>
+          </div>
+        </header>
+
+        <section className="public-hero">
+          <div className="public-container">
+            <nav className="breadcrumb" aria-label="Breadcrumb"><a href="#top">Home</a><span>/</span><b>Services</b></nav>
+            <div className="public-hero-grid">
+              <div className="public-hero-copy">
+                <p className="public-overline">ANDHRA PRADESH LOGISTICS NETWORK</p>
+                <h1>Plan, dispatch and track freight services</h1>
+                <p>Access route, coverage and shipment information for public, business and logistics operations across Andhra Pradesh.</p>
+                <div className="public-hero-actions">
+                  <a href="#track">Track a shipment</a>
+                  <a className="secondary" href="#request">Request a service</a>
+                </div>
+              </div>
+              <div className="public-notice">
+                <AlertTriangle size={20} />
+                <div><b>Weather advisory</b><p>Heavy rain may affect road journeys in coastal Guntur and Krishna districts.</p><a href="#support">View travel advice</a></div>
+              </div>
+            </div>
           </div>
         </section>
 
-        <section className="login-shell">
-          <div className="login-copy">
-            <p className="eyebrow">LOGISTICS OPERATIONS PLATFORM</p>
-            <h1>Move every shipment with clarity.</h1>
-            <p>One workspace for dispatch, fleet visibility, drivers, customers and route intelligence.</p>
-            <div className="trust-row">
-              <span><ShieldCheck size={16} /> Role-based access</span>
-              <span><Activity size={16} /> Live operations</span>
+        <section className="track-strip" id="track">
+          <div className="public-container track-inner">
+            <div><p>TRACK A SHIPMENT</p><h2>Enter a tracking number</h2></div>
+            <form onSubmit={event => event.preventDefault()}>
+              <label htmlFor="tracking">Tracking number</label>
+              <div><input id="tracking" placeholder="Example: QT-24891" /><button type="submit">Track <ChevronRight size={16} /></button></div>
+            </form>
+          </div>
+        </section>
+
+        <section className="public-section" id="services">
+          <div className="public-container">
+            <p className="public-section-label">Services</p>
+            <h2>How can we help?</h2>
+            <div className="public-service-grid">
+              <a href="#track" className="public-service-card"><span><Package /></span><div><b>Track a shipment</b><p>Check status, route progress and estimated arrival.</p></div><ChevronRight /></a>
+              <a href="#request" className="public-service-card"><span><Truck /></span><div><b>Request transport</b><p>Submit freight or field-service transport requirements.</p></div><ChevronRight /></a>
+              <a href="#coverage" className="public-service-card"><span><MapPinned /></span><div><b>Coverage and routes</b><p>Find service locations and network availability.</p></div><ChevronRight /></a>
+              <a href="#support" className="public-service-card"><span><Bell /></span><div><b>Alerts and support</b><p>View service notices, disruptions and contact options.</p></div><ChevronRight /></a>
             </div>
           </div>
+        </section>
 
-          <div className="login-card">
-            <p className="eyebrow">DEMO ACCESS</p>
-            <h2>Choose your workspace</h2>
-            <p className="muted">Preview role-specific navigation and dashboards.</p>
-            <div className="role-grid">
+        <section className="coverage-section" id="coverage">
+          <div className="public-container coverage-grid">
+            <div><p className="public-section-label">Coverage</p><h2>Network information</h2><p>Explore service coverage across major Andhra Pradesh corridors.</p><a href="#request">View coverage map <ChevronRight size={16} /></a></div>
+            <div className="coverage-list"><div><b>13</b><span>district service hubs</span></div><div><b>26</b><span>route corridors</span></div><div><b>6</b><span>operational regions</span></div></div>
+          </div>
+        </section>
+
+        <section className="public-section request-section" id="request">
+          <div className="public-container request-grid">
+            <div><p className="public-section-label">Request a service</p><h2>Start a transport enquiry</h2><p>Provide basic information and a service team can assess the request.</p></div>
+            <form onSubmit={event => event.preventDefault()}>
+              <label>Service type<select><option>Freight transport</option><option>Field-service transport</option><option>Public outreach</option></select></label>
+              <label>Origin<input placeholder="District or city" /></label>
+              <label>Destination<input placeholder="District or city" /></label>
+              <button type="submit">Continue <ChevronRight size={16} /></button>
+            </form>
+          </div>
+        </section>
+
+        <section className="public-section support-news" id="support">
+          <div className="public-container three-column">
+            <article><p className="public-section-label">Support</p><h2>Get help</h2><p>Contact support, find service notices or report a problem.</p><a href="#top">View help options</a></article>
+            <article><p className="public-section-label">News</p><h2>Service updates</h2><p>Road advisories and service changes are published here.</p><a href="#top">View updates</a></article>
+            <article><p className="public-section-label">Careers</p><h2>Work with us</h2><p>Explore operations, driver and support opportunities.</p><a href="#top">View opportunities</a></article>
+          </div>
+        </section>
+
+        <section className="public-login" id="login">
+          <div className="public-container login-grid">
+            <div><p className="public-section-label">Secure access</p><h2>Staff and customer sign in</h2><p>Choose a demonstration workspace. Production access requires authenticated accounts and role permissions.</p></div>
+            <div className="public-role-list">
               {roles.map(role => (
-                <button
-                  key={role.id}
-                  type="button"
-                  className={selectedRole === role.id ? "role-card selected" : "role-card"}
-                  onClick={() => setSelectedRole(role.id)}
-                >
-                  <i style={{ background: role.color }} />
-                  <span>
-                    <b>{role.label}</b>
-                    <small>{role.detail}</small>
-                  </span>
-                  <ChevronRight size={17} />
+                <button type="button" key={role.id} className={selectedRole === role.id ? "public-role selected" : "public-role"} onClick={() => setSelectedRole(role.id)}>
+                  <i style={{ background: role.color }} /><span><b>{role.label}</b><small>{role.detail}</small></span><ChevronRight />
                 </button>
               ))}
             </div>
-            <button type="button" className="login-button" onClick={enterDemo}>
-              Enter {selectedRole} workspace
-              <ChevronRight size={18} />
-            </button>
-            <p className="auth-note">Production login requires Auth0 configuration. Demo mode stores no credentials.</p>
+            <button type="button" className="public-enter" onClick={enterDemo}>Enter demo <ChevronRight /></button>
           </div>
         </section>
+
+        <footer className="public-footer">
+          <div className="public-container"><b>AP Logistics Connect</b><p>This is an independent service demonstration, not an official government website.</p><nav><a href="#top">Privacy</a><a href="#top">Accessibility</a><a href="#top">Terms</a></nav></div>
+        </footer>
       </main>
     );
   }
