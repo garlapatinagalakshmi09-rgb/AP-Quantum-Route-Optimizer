@@ -76,6 +76,55 @@ function StatusPill({ status }) {
   return <span className={`status-pill ${statusClass}`}>{status}</span>;
 }
 
+function PublicUtility({ openPublicView }) {
+  return (
+    <div className="public-utility">
+      <div className="public-container">
+        <span>Independent logistics demonstration · Not an official government website</span>
+        <nav aria-label="Utility navigation">
+          <button type="button" onClick={() => openPublicView("about")}>Screen Reader Access</button>
+          <button type="button" onClick={() => openPublicView("about")}>A- A A+</button>
+          <button type="button" onClick={() => openPublicView("home")}>English | తెలుగు</button>
+        </nav>
+      </div>
+    </div>
+  );
+}
+
+function PublicHeader({ openPublicView }) {
+  return (
+    <header className="public-header">
+      <div className="public-container public-header-inner">
+        <button type="button" className="public-brand public-brand-button" onClick={() => openPublicView("home")} aria-label="AP Logistics Connect home">
+          <span className="public-emblem ap-emblem">AP</span>
+          <span><b>Andhra Pradesh Logistics Services</b><small>Transport & logistics information portal — Demonstration</small></span>
+        </button>
+        <button type="button" className="public-menu" aria-label="Open navigation"><Menu /></button>
+        <nav className="public-nav" aria-label="Main navigation">
+          <button type="button" className="active" onClick={() => openPublicView("home")}>Home</button>
+          <button type="button" onClick={() => openPublicView("about")}>About</button>
+          <button type="button" onClick={() => openPublicView("services")}>Citizen/Business Services</button>
+          <button type="button" onClick={() => openPublicView("network")}>Network</button>
+          <button type="button" onClick={() => openPublicView("notifications")}>Notifications</button>
+          <button type="button" onClick={() => openPublicView("signin")}>Sign in</button>
+        </nav>
+      </div>
+    </header>
+  );
+}
+
+function PublicFooter() {
+  return (
+    <footer className="public-footer">
+      <div className="public-container">
+        <b>AP Logistics Connect</b>
+        <p>This is an independent service demonstration, not an official government website.</p>
+        <nav><a href="#top">Privacy</a><a href="#top">Accessibility</a><a href="#top">Terms</a></nav>
+      </div>
+    </footer>
+  );
+}
+
 export default function App() {
   const [session, setSession] = useState(null);
   const [selectedRole, setSelectedRole] = useState("Admin");
@@ -88,6 +137,7 @@ export default function App() {
   const [consoleNotice, setConsoleNotice] = useState("");
   const [shipmentView, setShipmentView] = useState("All shipments");
   const [selectedShipment, setSelectedShipment] = useState(null);
+  const [publicView, setPublicView] = useState("home");
 
   const visibleShipments = useMemo(() => {
     const normalized = query.trim().toLowerCase();
@@ -113,37 +163,102 @@ export default function App() {
     enterDemo();
   }
 
+  function openPublicView(view) {
+    if (view === "signin") {
+      setPublicView("home");
+      window.setTimeout(() => document.getElementById("login")?.scrollIntoView({ behavior: "smooth" }), 50);
+      return;
+    }
+    setPublicView(view);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
   if (!session) {
+    if (publicView !== "home") {
+      const publicPageContent = {
+        about: {
+          eyebrow: "About this portal",
+          title: "About Andhra Pradesh Logistics Services",
+          intro: "A public-facing information and service concept for freight, transport and logistics operations.",
+          sections: [
+            ["Purpose", "Provide clear information on transport enquiries, consignment tracking, network coverage and service access."],
+            ["Who can use it", "Businesses, field teams, fleet operators and authorised operations or customer-support staff."],
+            ["Demonstration status", "This independent concept uses demonstration information and is not an official government service."]
+          ]
+        },
+        services: {
+          eyebrow: "Citizen and business services",
+          title: "Logistics services",
+          intro: "Choose a service and provide basic information to begin.",
+          sections: [
+            ["Freight transport", "Request road freight service for eligible goods between Andhra Pradesh locations."],
+            ["Field-service transport", "Arrange transport for operational field teams and equipment."],
+            ["Consignment tracking", "Use a reference number to view an available shipment status."]
+          ]
+        },
+        network: {
+          eyebrow: "Service network",
+          title: "Network coverage",
+          intro: "Regional information for the demonstration logistics network.",
+          sections: [
+            ["Vijayawada", "Central operations and Krishna region service information."],
+            ["Guntur / Amaravati", "Regional freight and administrative corridor information."],
+            ["Coastal and northern corridors", "Service notices and route advisories should be checked before travel."]
+          ]
+        },
+        notifications: {
+          eyebrow: "Notifications",
+          title: "Service notices and advisories",
+          intro: "Current demonstration notices for users and operators.",
+          sections: [
+            ["Weather advisory", "Heavy rain may affect selected coastal and Guntur corridor journeys."],
+            ["Service update", "Route planning records are updated through the demonstration operations console."],
+            ["Portal notice", "Authentication and live operational records require a production backend."]
+          ]
+        }
+      };
+      const content = publicPageContent[publicView];
+      if (content) {
+        return (
+          <main className="login-page public-page public-detail-page">
+            <PublicUtility openPublicView={openPublicView} />
+            <PublicHeader openPublicView={openPublicView} />
+            <nav className="public-detail-breadcrumb public-container" aria-label="Breadcrumb">
+              <button type="button" onClick={() => openPublicView("home")}>Home</button>
+              <span>/</span>
+              <b>{content.title}</b>
+            </nav>
+            <section className="public-detail-hero">
+              <div className="public-container">
+                <p className="public-overline">{content.eyebrow}</p>
+                <h1>{content.title}</h1>
+                <p>{content.intro}</p>
+              </div>
+            </section>
+            <section className="public-detail-content">
+              <div className="public-container">
+                {content.sections.map(([title, description]) => (
+                  <article key={title}>
+                    <h2>{title}</h2>
+                    <p>{description}</p>
+                  </article>
+                ))}
+                <div className="public-detail-actions">
+                  <button type="button" onClick={() => openPublicView("home")}>Return to home</button>
+                  {publicView !== "notifications" && <button type="button" className="secondary" onClick={() => openPublicView("signin")}>Go to sign in</button>}
+                </div>
+              </div>
+            </section>
+            <PublicFooter />
+          </main>
+        );
+      }
+    }
+
     return (
       <main className="login-page public-page" id="top">
-        <div className="public-utility">
-          <div className="public-container">
-            <span>Independent logistics demonstration · Not an official government website</span>
-            <nav aria-label="Utility navigation">
-              <a href="#accessibility">Screen Reader Access</a>
-              <a href="#accessibility">A- A A+</a>
-              <a href="#top">English | తెలుగు</a>
-            </nav>
-          </div>
-        </div>
-
-        <header className="public-header">
-          <div className="public-container public-header-inner">
-            <a className="public-brand" href="#top" aria-label="AP Logistics Connect home">
-              <span className="public-emblem ap-emblem">AP</span>
-              <span><b>Andhra Pradesh Logistics Services</b><small>Transport & logistics information portal — Demonstration</small></span>
-            </a>
-            <button type="button" className="public-menu" aria-label="Open navigation"><Menu /></button>
-            <nav className="public-nav" aria-label="Main navigation">
-              <a className="active" href="#top">Home</a>
-              <a href="#services">About</a>
-              <a href="#request">Citizen/Business Services</a>
-              <a href="#coverage">Network</a>
-              <a href="#support">Notifications</a>
-              <a href="#login">Sign in</a>
-            </nav>
-          </div>
-        </header>
+        <PublicUtility openPublicView={openPublicView} />
+        <PublicHeader openPublicView={openPublicView} />
 
         <div className="public-department-bar">
           <div className="public-container">

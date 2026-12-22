@@ -665,6 +665,48 @@ td b { color: #34364b; }
 .public-nav a { display: flex; align-items: center; color: #354860; border-bottom: 3px solid transparent; text-decoration: none; font-size: 13px; font-weight: 600; }
 .public-nav a.active, .public-nav a:hover { color: #174f7a; border-bottom-color: #174f7a; }
 
+.public-utility nav button,
+.public-nav button {
+  padding: 0;
+  color: inherit;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+}
+
+.public-utility nav button { color: #fff; font-size: inherit; }
+.public-nav button {
+  align-self: stretch;
+  color: #354860;
+  border-bottom: 3px solid transparent;
+  font-size: 12px;
+  font-weight: 600;
+}
+.public-nav button.active,
+.public-nav button:hover { color: #174f7a; border-bottom-color: #174f7a; }
+.public-brand-button { padding: 0; text-align: left; border: 0; background: transparent; }
+
+.public-detail-breadcrumb { display: flex; align-items: center; gap: 8px; height: 48px; color: #718198; font-size: 11px; }
+.public-detail-breadcrumb button { padding: 0; color: #174f7a; border: 0; background: transparent; }
+.public-detail-hero { padding: 46px 0; border-bottom: 1px solid #dce6ee; background: #edf4f8; }
+.public-detail-hero h1 { margin: 8px 0 12px; color: #17324d; font: 800 38px/1.1 "Manrope"; }
+.public-detail-hero > div > p:last-child { max-width: 780px; margin: 0; color: #53667d; font-size: 15px; line-height: 1.6; }
+.public-detail-content { padding: 46px 0; }
+.public-detail-content .public-container { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+.public-detail-content article { min-height: 170px; padding: 22px; border-top: 3px solid #174f7a; background: #f7f9fb; }
+.public-detail-content article h2 { margin: 0 0 10px; color: #17324d; font: 800 17px "Manrope"; }
+.public-detail-content article p { color: #64758a; font-size: 13px; line-height: 1.55; }
+.public-detail-actions { grid-column: 1/-1; display: flex; gap: 10px; }
+.public-detail-actions button { min-height: 40px; padding: 0 14px; color: #fff; border: 1px solid #174f7a; border-radius: 3px; background: #174f7a; font-weight: 700; }
+.public-detail-actions button.secondary { color: #174f7a; background: #fff; }
+
+@media (max-width: 760px) {
+  .public-detail-content .public-container { grid-template-columns: 1fr; }
+  .public-detail-hero h1 { font-size: 31px; }
+  .public-detail-actions { grid-column: 1; flex-direction: column; }
+}
+
 .public-hero { background: #edf4f8; border-bottom: 1px solid #dce6ee; }
 .breadcrumb { display: flex; gap: 8px; align-items: center; height: 48px; color: #718198; font-size: 11px; }
 .breadcrumb a { color: #174f7a; }
