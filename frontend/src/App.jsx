@@ -134,7 +134,7 @@ function StatusPill({ status }) {
   return <span className={`status-pill ${statusClass}`}>{status}</span>;
 }
 
-function CustomerWorkspace({ activeNav }) {
+function CustomerWorkspace({ activeNav, setActiveNav }) {
   const [trackingNumber, setTrackingNumber] = React.useState("");
   const [trackingResult, setTrackingResult] = React.useState(null);
 
@@ -253,7 +253,7 @@ function CustomerWorkspace({ activeNav }) {
       <section className="customer-current">
         <div className="customer-section-heading">
           <div><p>Recent consignments</p><h2>Your active shipments</h2></div>
-          <button type="button">View all orders</button>
+          <button type="button" onClick={() => setActiveNav("My orders")}>View all orders</button>
         </div>
         <article className="customer-shipment-card">
           <div className="customer-shipment-status">
@@ -460,15 +460,60 @@ export default function App() {
   const [portalSearchMessage, setPortalSearchMessage] = useState("");
   const [trackingReference, setTrackingReference] = useState("");
   const [trackingMessage, setTrackingMessage] = useState("");
+  const [newShipmentOpen, setNewShipmentOpen] = useState(false);
+  const [customShipments, setCustomShipments] = useState([]);
+  const [bookingDraft, setBookingDraft] = useState({
+    customer: "",
+    origin: "",
+    destination: "",
+    cargo: "",
+    weight: "",
+    service: "Standard road freight",
+    pickupDate: ""
+  });
 
   const visibleShipments = useMemo(() => {
+    const allShipments = [...shipments, ...customShipments];
     const normalized = query.trim().toLowerCase();
-    if (!normalized) return shipments;
-    return shipments.filter(item =>
+    if (!normalized) return allShipments;
+    return allShipments.filter(item =>
       [item.id, item.customer, item.route, item.status, item.driver]
         .some(value => value.toLowerCase().includes(normalized))
     );
-  }, [query]);
+  }, [query, customShipments]);
+
+  function updateBookingDraft(event) {
+    const { name, value } = event.target;
+    setBookingDraft(current => ({ ...current, [name]: value }));
+  }
+
+  function createShipment(event) {
+    event.preventDefault();
+    const id = `QT-${24900 + customShipments.length}`;
+    setCustomShipments(current => [...current, {
+      id,
+      customer: bookingDraft.customer,
+      route: `${bookingDraft.origin} → ${bookingDraft.destination}`,
+      status: "Assigned",
+      eta: bookingDraft.pickupDate || "Pickup scheduled",
+      progress: 0,
+      driver: "Awaiting assignment",
+      cargo: bookingDraft.cargo,
+      weight: bookingDraft.weight,
+      service: bookingDraft.service
+    }]);
+    setConsoleNotice(`Shipment ${id} was created successfully.`);
+    setNewShipmentOpen(false);
+    setBookingDraft({
+      customer: "",
+      origin: "",
+      destination: "",
+      cargo: "",
+      weight: "",
+      service: "Standard road freight",
+      pickupDate: ""
+    });
+  }
 
   function enterDemo() {
     setSession({ name: "Demo User", role: selectedRole });
@@ -843,7 +888,7 @@ export default function App() {
 
         <div className={session.role === "Customer" ? "page console-page customer-console" : "page console-page"}>
           {session.role === "Customer" ? (
-            <CustomerWorkspace activeNav={activeNav} />
+            <CustomerWorkspace activeNav={activeNav} setActiveNav={setActiveNav} />
           ) : activeNav === "Users" ? (
             <>
               <section className="console-heading">
@@ -903,9 +948,53 @@ export default function App() {
                 </div>
                 <div className="console-heading-actions">
                   <button type="button" className="console-secondary" onClick={() => setConsoleNotice("Export is ready for the demonstration register.")}>Export</button>
-                  <button type="button" className="console-primary" onClick={() => setConsoleNotice("New shipment workflow opened.")}><Plus size={16} /> New shipment</button>
+                  <button type="button" className="console-primary" onClick={() => setNewShipmentOpen(true)}><Plus size={16} /> New shipment</button>
                 </div>
               </section>
+
+              {newShipmentOpen && (
+                <div className="detail-overlay booking-overlay" role="presentation" onMouseDown={event => {
+                  if (event.target === event.currentTarget) setNewShipmentOpen(false);
+                }}>
+                  <section className="booking-detail" role="dialog" aria-modal="true" aria-labelledby="new-shipment-title">
+                    <header>
+                      <div>
+                        <p className="console-breadcrumb">Shipment booking</p>
+                        <h2 id="new-shipment-title">New booking details</h2>
+                      </div>
+                      <button type="button" onClick={() => setNewShipmentOpen(false)} aria-label="Close booking"><X /></button>
+                    </header>
+                    <form onSubmit={createShipment}>
+                      <div className="booking-form-content">
+                        <div className="booking-section-heading">
+                          <b>Consignor and cargo</b>
+                          <span>Enter the primary booking information.</span>
+                        </div>
+                        <div className="booking-fields booking-fields-two">
+                          <label><span>Customer / consignor</span><input name="customer" value={bookingDraft.customer} onChange={updateBookingDraft} placeholder="Company or customer name" required /></label>
+                          <label><span>Service type</span><select name="service" value={bookingDraft.service} onChange={updateBookingDraft}><option>Standard road freight</option><option>Priority road freight</option><option>Field operations transport</option></select></label>
+                          <label><span>Cargo description</span><input name="cargo" value={bookingDraft.cargo} onChange={updateBookingDraft} placeholder="e.g. Packaged retail goods" required /></label>
+                          <label><span>Approx. weight</span><input name="weight" value={bookingDraft.weight} onChange={updateBookingDraft} placeholder="e.g. 850 kg" required /></label>
+                        </div>
+
+                        <div className="booking-section-heading">
+                          <b>Route and collection</b>
+                          <span>Add origin, destination and preferred pickup date.</span>
+                        </div>
+                        <div className="booking-fields booking-fields-two">
+                          <label><span>Origin</span><input name="origin" value={bookingDraft.origin} onChange={updateBookingDraft} placeholder="Pickup city" required /></label>
+                          <label><span>Destination</span><input name="destination" value={bookingDraft.destination} onChange={updateBookingDraft} placeholder="Delivery city" required /></label>
+                          <label><span>Preferred pickup date</span><input name="pickupDate" type="date" value={bookingDraft.pickupDate} onChange={updateBookingDraft} required /></label>
+                        </div>
+                      </div>
+                      <footer>
+                        <button type="button" className="console-secondary" onClick={() => setNewShipmentOpen(false)}>Cancel</button>
+                        <button type="submit" className="console-primary">Create booking</button>
+                      </footer>
+                    </form>
+                  </section>
+                </div>
+              )}
 
               <section className="console-tabs shipment-tabs" aria-label="Shipment views">
                 {[
@@ -1169,7 +1258,7 @@ export default function App() {
 
               <section className="console-grid">
                 <article className="console-panel">
-                  <div className="console-panel-title"><div><h2>Attention required</h2><p>Items requiring a review or action.</p></div><button type="button" className="console-filter">View all</button></div>
+                  <div className="console-panel-title"><div><h2>Attention required</h2><p>Items requiring a review or action.</p></div><button type="button" className="console-filter" onClick={() => setActiveNav("Shipments")}>View all</button></div>
                   <div className="exception-list">
                     <div><AlertTriangle /><b>Route delay</b><span>QT-17 · Guntur corridor · 24 minute estimate</span><small>18 min ago</small></div>
                     <div><AlertTriangle /><b>Approval pending</b><span>New driver account awaiting verification</span><small>32 min ago</small></div>
@@ -1188,7 +1277,7 @@ export default function App() {
               </section>
 
               <section className="console-panel">
-                <div className="console-panel-title"><div><h2>Recent consignments</h2><p>Latest records submitted or updated.</p></div><button type="button" className="console-filter">View all</button></div>
+                <div className="console-panel-title"><div><h2>Recent consignments</h2><p>Latest records submitted or updated.</p></div><button type="button" className="console-filter" onClick={() => setActiveNav("Shipments")}>View all</button></div>
                 <div className="table-wrap">
                   <table className="console-table">
                     <thead><tr><th>Reference</th><th>Customer</th><th>Route</th><th>Assigned to</th><th>Status</th><th>Updated</th></tr></thead>
