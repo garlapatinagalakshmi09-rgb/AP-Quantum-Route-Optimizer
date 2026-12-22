@@ -115,11 +115,11 @@ export default function App() {
       <main className="login-page public-page" id="top">
         <div className="public-utility">
           <div className="public-container">
-            <span>Independent logistics services demonstration</span>
+            <span>Independent logistics demonstration · Not an official government website</span>
             <nav aria-label="Utility navigation">
-              <a href="#accessibility">Accessibility</a>
-              <a href="#support">Help</a>
-              <a href="#login">Sign in</a>
+              <a href="#accessibility">Screen Reader Access</a>
+              <a href="#accessibility">A- A A+</a>
+              <a href="#top">English | తెలుగు</a>
             </nav>
           </div>
         </div>
@@ -127,42 +127,52 @@ export default function App() {
         <header className="public-header">
           <div className="public-container public-header-inner">
             <a className="public-brand" href="#top" aria-label="AP Logistics Connect home">
-              <span className="public-emblem"><Navigation size={25} /></span>
-              <span><b>AP Logistics Connect</b><small>Citizen & business services</small></span>
+              <span className="public-emblem ap-emblem">AP</span>
+              <span><b>Andhra Pradesh Logistics Services</b><small>Transport & logistics information portal — Demonstration</small></span>
             </a>
             <button type="button" className="public-menu" aria-label="Open navigation"><Menu /></button>
             <nav className="public-nav" aria-label="Main navigation">
               <a className="active" href="#top">Home</a>
-              <a href="#request">Request quote</a>
-              <a href="#track">Track</a>
+              <a href="#services">About</a>
+              <a href="#request">Citizen/Business Services</a>
+              <a href="#coverage">Network</a>
+              <a href="#support">Notifications</a>
               <a href="#login">Sign in</a>
             </nav>
           </div>
         </header>
 
+        <div className="public-department-bar">
+          <div className="public-container">
+            <span>Transport & Logistics Services</span>
+            <a href="#support">Service information</a>
+            <a href="#login">Portal login</a>
+          </div>
+        </div>
+
         <section className="public-hero">
           <div className="public-container">
-            <nav className="breadcrumb" aria-label="Breadcrumb"><a href="#top">Home</a><span>/</span><b>Services</b></nav>
+            <nav className="breadcrumb" aria-label="Breadcrumb"><a href="#top">Home</a><span>/</span><b>Transport & Logistics</b></nav>
             <div className="public-hero-grid">
               <div className="public-hero-copy">
-                <p className="public-overline">BUSINESS LOGISTICS SERVICES</p>
+                <p className="public-overline">FREIGHT & LOGISTICS INFORMATION</p>
                 <a className="research-badge" href="#quantum-research">
                   <ShieldCheck size={14} />
                   <span><b>Quantum research pilot</b><small>Route optimization research · simulated</small></span>
                 </a>
-                <h1>Move freight with less complexity</h1>
-                <p>Sign in to request transport, track shipments and manage deliveries for your business.</p>
+                <h1>Transport and logistics services</h1>
+                <p>Find information, submit service requests and track eligible consignments through a single public-services demonstration portal.</p>
                 <div className="public-hero-actions">
-                  <a href="#login">Sign in</a>
-                  <a className="secondary" href="#request">Request a quote</a>
+                  <a href="#login">Portal sign in</a>
+                  <a className="secondary" href="#request">Apply for service</a>
                 </div>
               </div>
               <div className="business-steps">
-                <p>HOW IT WORKS</p>
+                <p>QUICK SERVICES</p>
                 <ol>
-                  <li><span>1</span><div><b>Sign in</b><small>Use your business account</small></div></li>
-                  <li><span>2</span><div><b>Request freight</b><small>Share route and load details</small></div></li>
-                  <li><span>3</span><div><b>Track delivery</b><small>Follow status and arrival</small></div></li>
+                  <li><span>1</span><div><b>Apply for service</b><small>Submit origin, destination and load details</small></div></li>
+                  <li><span>2</span><div><b>Track application</b><small>View application or consignment status</small></div></li>
+                  <li><span>3</span><div><b>Access notifications</b><small>View service notices and advisories</small></div></li>
                 </ol>
               </div>
             </div>
