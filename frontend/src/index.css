@@ -1941,6 +1941,7 @@ td b { color: #34364b; }
 .quantum-city-search-wrap input:focus { border-color: #174f7a; box-shadow: 0 0 0 2px #dceaf3; }
 .quantum-city-search-wrap input:disabled { background: #f1f3f5; }
 .quantum-city-options-toggle { margin-top: 6px; padding: 0; border: 0; color: #174f7a; background: transparent; font-size: 9px; font-weight: 700; cursor: pointer; }
+.quantum-city-list-status { margin-top: 4px; color: #68788b; font-size: 8px; }
 .quantum-city-suggestions { position: static; z-index: 20; margin-top: 6px; display: grid; max-height: 240px; overflow-y: auto; overscroll-behavior: contain; border: 1px solid #cbd7e2; background: #fff; box-shadow: 0 4px 12px rgba(23, 50, 77, .12); }
 .quantum-city-suggestions button { display: flex; align-items: center; gap: 7px; min-height: 32px; padding: 7px 10px; text-align: left; border: 0; border-bottom: 1px solid #edf0f3; color: #304a62; background: #fff; font-size: 10px; cursor: pointer; }
 .quantum-city-suggestions button:last-child { border-bottom: 0; }

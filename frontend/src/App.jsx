@@ -167,10 +167,11 @@ const indiaPlanningLocationCoordinates = Object.fromEntries(
 );
 const indiaPlanningStates = [...new Set(indiaPlanningLocations.map(([state]) => state))].sort();
 const quantumDemoCities = [...new Set([...apTelanganaPlanningCities, ...indiaPlanningLocations.map(([, city]) => city)])];
+let livePlanningLocationCoordinates = {};
 
 function haversineDistance(first, second) {
-  const [lat1, lon1] = quantumDemoCityCoordinates[first] || indiaPlanningLocationCoordinates[first];
-  const [lat2, lon2] = quantumDemoCityCoordinates[second] || indiaPlanningLocationCoordinates[second];
+  const [lat1, lon1] = quantumDemoCityCoordinates[first] || indiaPlanningLocationCoordinates[first] || livePlanningLocationCoordinates[first];
+  const [lat2, lon2] = quantumDemoCityCoordinates[second] || indiaPlanningLocationCoordinates[second] || livePlanningLocationCoordinates[second];
   const toRadians = degrees => degrees * Math.PI / 180;
   const earthRadiusKm = 6371;
   const latitudeDistance = toRadians(lat2 - lat1);
@@ -351,6 +352,9 @@ function QuantumOperationsWorkspace() {
   const [citySearch, setCitySearch] = useState("");
   const [cityPickerOpen, setCityPickerOpen] = useState(true);
   const [cityState, setCityState] = useState("All India");
+  const [stateCitiesLive, setStateCitiesLive] = useState([]);
+  const [stateCitiesLoading, setStateCitiesLoading] = useState(false);
+  const [stateCitiesSource, setStateCitiesSource] = useState("");
   const [runResult, setRunResult] = useState(null);
   const [liveRouteGeometry, setLiveRouteGeometry] = useState(null);
   const [liveRouteStatus, setLiveRouteStatus] = useState("");
@@ -364,14 +368,61 @@ function QuantumOperationsWorkspace() {
   const decisionProfile = decisionSupportProfiles[selectedUseCase] || decisionSupportProfiles.UC038;
   const citySuggestions = useMemo(() => {
     const query = citySearch.trim().toLowerCase();
-    const stateCities = cityState === "All India"
+    const localStateCities = cityState === "All India"
       ? quantumDemoCities
       : indiaPlanningLocations.filter(([state]) => state === cityState).map(([, city]) => city);
-    return quantumDemoCities
-      .filter(city => stateCities.includes(city))
+    const availableCities = cityState === "All India"
+      ? localStateCities
+      : [...new Set([...(stateCitiesLive.length ? stateCitiesLive : localStateCities)])];
+    return availableCities
       .filter(city => !selectedCities.includes(city))
       .filter(city => !query || city.toLowerCase().includes(query));
-  }, [citySearch, selectedCities, cityState]);
+  }, [citySearch, selectedCities, cityState, stateCitiesLive]);
+
+  useEffect(() => {
+    if (cityState === "All India") {
+      setStateCitiesLive([]);
+      setStateCitiesSource("");
+      setStateCitiesLoading(false);
+      return;
+    }
+
+    const controller = new AbortController();
+    setStateCitiesLoading(true);
+    setStateCitiesSource("");
+    setStateCitiesLive([]);
+    const escapedState = cityState.replaceAll('"', '\\"');
+    const query = `[out:json][timeout:25];area["boundary"="administrative"]["admin_level"="4"]["name"="${escapedState}"]->.a;(node(area.a)["place"~"city|town"](area.a);way(area.a)["place"~"city|town"](area.a);relation(area.a)["place"~"city|town"](area.a););out center;`;
+    fetch("https://overpass-api.de/api/interpreter", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" },
+      body: `data=${encodeURIComponent(query)}`,
+      signal: controller.signal
+    })
+      .then(response => response.ok ? response.json() : Promise.reject(new Error("City list unavailable")))
+      .then(data => {
+        const cities = (data.elements || [])
+          .map(element => {
+            const name = element.tags?.["name:en"] || element.tags?.name;
+            const lat = element.lat || element.center?.lat;
+            const lon = element.lon || element.center?.lon;
+            return name && lat && lon ? { name: name.trim(), lat, lon } : null;
+          })
+          .filter(Boolean)
+          .filter((city, index, all) => all.findIndex(item => item.name.toLowerCase() === city.name.toLowerCase()) === index)
+          .sort((a, b) => a.name.localeCompare(b.name));
+        if (!cities.length) throw new Error("No OSM cities found");
+        cities.forEach(city => {
+          livePlanningLocationCoordinates[city.name] = [city.lat, city.lon];
+        });
+        setStateCitiesLive(cities.map(city => city.name));
+        setStateCitiesSource(`${cities.length} cities/towns from OpenStreetMap`);
+      })
+      .catch(() => setStateCitiesSource("Planning city list"))
+      .finally(() => setStateCitiesLoading(false));
+
+    return () => controller.abort();
+  }, [cityState]);
 
   useEffect(() => {
     if (!API_BASE) {
@@ -394,7 +445,7 @@ function QuantumOperationsWorkspace() {
   }, []);
 
   const fetchLiveRoadRoute = async route => {
-    const points = route.map(city => quantumDemoCityCoordinates[city] || indiaPlanningLocationCoordinates[city]).filter(Boolean);
+    const points = route.map(city => quantumDemoCityCoordinates[city] || indiaPlanningLocationCoordinates[city] || livePlanningLocationCoordinates[city]).filter(Boolean);
     if (points.length < 2) return;
     setLiveRouteStatus("Loading live road route...");
     try {
@@ -566,6 +617,11 @@ function QuantumOperationsWorkspace() {
             <button type="button" className="quantum-city-options-toggle" onClick={() => setCityPickerOpen(current => !current)}>
               {cityPickerOpen ? "Hide city options" : "Show city options"}
             </button>
+            {cityState !== "All India" && (
+              <div className="quantum-city-list-status">
+                {stateCitiesLoading ? "Loading all available cities/towns..." : stateCitiesSource}
+              </div>
+            )}
             {cityPickerOpen && (
               <div className="quantum-city-suggestions">
                 {citySuggestions.length > 0 ? citySuggestions.map(city => (
@@ -599,7 +655,7 @@ function QuantumOperationsWorkspace() {
               <MapContainer center={[20.5937,78.9629]} zoom={5} scrollWheelZoom={false}>
                 <TileLayer attribution="&copy; OpenStreetMap contributors" url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
                 {runResult.route.map((city, index) => {
-                  const coordinates = quantumDemoCityCoordinates[city] || indiaPlanningLocationCoordinates[city];
+                  const coordinates = quantumDemoCityCoordinates[city] || indiaPlanningLocationCoordinates[city] || livePlanningLocationCoordinates[city];
                   return coordinates ? (
                     <CircleMarker key={city} center={coordinates} radius={index === 0 ? 8 : 6} pathOptions={{color: index === 0 ? "#d88b45" : "#174f7a", fillOpacity: 0.9}}>
                       <Popup>{index === 0 ? "Start · " : ""}{city}</Popup>
@@ -607,7 +663,7 @@ function QuantumOperationsWorkspace() {
                   ) : null;
                 })}
                 <Polyline
-                  positions={liveRouteGeometry || runResult.route.map(city => quantumDemoCityCoordinates[city] || indiaPlanningLocationCoordinates[city]).filter(Boolean)}
+                  positions={liveRouteGeometry || runResult.route.map(city => quantumDemoCityCoordinates[city] || indiaPlanningLocationCoordinates[city] || livePlanningLocationCoordinates[city]).filter(Boolean)}
                   pathOptions={{color:"#174f7a", weight:3}}
                 />
               </MapContainer>
