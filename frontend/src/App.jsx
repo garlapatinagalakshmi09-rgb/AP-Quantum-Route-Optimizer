@@ -41,8 +41,10 @@ const roles = [
 const configuredApiUrl = import.meta.env.VITE_API_URL?.trim();
 const API_BASE = configuredApiUrl ||
   (window.location.hostname.endsWith("github.io")
-    ? ""
-    : "http://127.0.0.1:5000/api");
+    ? "https://ap-quantum-route-optimizer-org8.vercel.app/api"
+    : (["localhost", "127.0.0.1"].includes(window.location.hostname)
+      ? "http://127.0.0.1:5000/api"
+      : "/api"));
 
 const quantumDemoCities = [
   "Vijayawada", "Guntur", "Amaravati", "Tenali", "Machilipatnam",
