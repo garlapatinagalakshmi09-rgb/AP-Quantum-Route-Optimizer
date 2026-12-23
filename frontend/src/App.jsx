@@ -44,7 +44,7 @@ const API_BASE = configuredApiUrl ||
     ? "https://ap-quantum-route-optimizer-org8.vercel.app/api"
     : "/api");
 
-const quantumDemoCities = [
+const apTelanganaPlanningCities = [
   "Vijayawada", "Guntur", "Amaravati", "Tenali", "Machilipatnam",
   "Eluru", "Ongole", "Visakhapatnam", "Tirupati", "Nellore",
   "Kurnool", "Kadapa", "Anantapur", "Rajahmundry", "Kakinada",
@@ -123,9 +123,54 @@ const quantumDemoCityCoordinates = {
   Yadadri: [17.5150, 78.8900]
 };
 
+const indiaPlanningLocations = [
+  ["Andhra Pradesh","Visakhapatnam",17.6868,83.2185],["Andhra Pradesh","Vijayawada",16.5062,80.6480],["Andhra Pradesh","Tirupati",13.6288,79.4192],["Andhra Pradesh","Guntur",16.3067,80.4365],
+  ["Arunachal Pradesh","Itanagar",27.0844,93.6053],["Arunachal Pradesh","Naharlagun",27.1031,93.6952],
+  ["Assam","Guwahati",26.1445,91.7362],["Assam","Silchar",24.8333,92.7789],["Assam","Dibrugarh",27.4728,94.9120],
+  ["Bihar","Patna",25.5941,85.1376],["Bihar","Gaya",24.7914,85.0002],["Bihar","Muzaffarpur",26.1209,85.3647],
+  ["Chhattisgarh","Raipur",21.2514,81.6296],["Chhattisgarh","Bilaspur",22.0797,82.1409],["Chhattisgarh","Korba",22.3595,82.7501],
+  ["Goa","Panaji",15.4909,73.8278],["Goa","Margao",15.2738,73.9580],
+  ["Gujarat","Ahmedabad",23.0225,72.5714],["Gujarat","Surat",21.1702,72.8311],["Gujarat","Vadodara",22.3072,73.1812],["Gujarat","Rajkot",22.3039,70.8022],
+  ["Haryana","Gurugram",28.4595,77.0266],["Haryana","Faridabad",28.4089,77.3178],["Haryana","Ambala",30.3782,76.7767],
+  ["Himachal Pradesh","Shimla",31.1048,77.1734],["Himachal Pradesh","Manali",32.2396,77.1887],["Himachal Pradesh","Dharamshala",32.2190,76.3234],
+  ["Jharkhand","Ranchi",23.3441,85.3096],["Jharkhand","Jamshedpur",22.8046,86.2029],["Jharkhand","Dhanbad",23.7957,86.4304],
+  ["Karnataka","Bengaluru",12.9716,77.5946],["Karnataka","Mysuru",12.2958,76.6394],["Karnataka","Mangaluru",12.9141,74.8560],["Karnataka","Hubballi",15.3647,75.1240],
+  ["Kerala","Thiruvananthapuram",8.5241,76.9366],["Kerala","Kochi",9.9312,76.2673],["Kerala","Kozhikode",11.2588,75.7804],
+  ["Madhya Pradesh","Bhopal",23.2599,77.4126],["Madhya Pradesh","Indore",22.7196,75.8577],["Madhya Pradesh","Gwalior",26.2183,78.1828],["Madhya Pradesh","Jabalpur",23.1815,79.9864],
+  ["Maharashtra","Mumbai",19.0760,72.8777],["Maharashtra","Pune",18.5204,73.8567],["Maharashtra","Nagpur",21.1458,79.0882],["Maharashtra","Nashik",19.9975,73.7898],
+  ["Manipur","Imphal",24.8170,93.9368],
+  ["Meghalaya","Shillong",25.5788,91.8933],
+  ["Mizoram","Aizawl",23.7271,92.7176],
+  ["Nagaland","Kohima",25.6751,94.1086],["Nagaland","Dimapur",25.9048,93.7266],
+  ["Odisha","Bhubaneswar",20.2961,85.8245],["Odisha","Cuttack",20.4625,85.8830],["Odisha","Rourkela",22.2604,84.8536],
+  ["Punjab","Chandigarh",30.7333,76.7794],["Punjab","Amritsar",31.6340,74.8723],["Punjab","Ludhiana",30.9010,75.8573],
+  ["Rajasthan","Jaipur",26.9124,75.7873],["Rajasthan","Jodhpur",26.2389,73.0243],["Rajasthan","Udaipur",24.5854,73.7125],["Rajasthan","Kota",25.2138,75.8648],
+  ["Sikkim","Gangtok",27.3389,88.6065],
+  ["Tamil Nadu","Chennai",13.0827,80.2707],["Tamil Nadu","Coimbatore",11.0168,76.9558],["Tamil Nadu","Madurai",9.9252,78.1198],["Tamil Nadu","Tiruchirappalli",10.7905,78.7047],
+  ["Telangana","Hyderabad",17.3850,78.4867],["Telangana","Warangal",17.9784,79.5941],["Telangana","Karimnagar",18.4386,79.1288],
+  ["Tripura","Agartala",23.8315,91.2868],
+  ["Uttar Pradesh","Lucknow",26.8467,80.9462],["Uttar Pradesh","Kanpur",26.4499,80.3319],["Uttar Pradesh","Varanasi",25.3176,82.9739],["Uttar Pradesh","Noida",28.5355,77.3910],
+  ["Uttarakhand","Dehradun",30.3165,78.0322],["Uttarakhand","Haridwar",29.9457,78.1642],
+  ["West Bengal","Kolkata",22.5726,88.3639],["West Bengal","Siliguri",26.7271,88.3953],["West Bengal","Durgapur",23.5204,87.3119],
+  ["Andaman and Nicobar Islands","Port Blair",11.6234,92.7265],
+  ["Chandigarh","Chandigarh",30.7333,76.7794],
+  ["Dadra and Nagar Haveli and Daman and Diu","Daman",20.3974,72.8328],
+  ["Delhi","New Delhi",28.6139,77.2090],["Delhi","Dwarka",28.5921,77.0460],
+  ["Jammu and Kashmir","Srinagar",34.0837,74.7973],["Jammu and Kashmir","Jammu",32.7266,74.8570],
+  ["Ladakh","Leh",34.1526,77.5770],["Ladakh","Kargil",34.5539,76.1349],
+  ["Lakshadweep","Kavaratti",10.5593,72.6358],
+  ["Puducherry","Puducherry",11.9416,79.8083]
+];
+
+const indiaPlanningLocationCoordinates = Object.fromEntries(
+  indiaPlanningLocations.map(([, city, lat, lon]) => [city, [lat, lon]])
+);
+const indiaPlanningStates = [...new Set(indiaPlanningLocations.map(([state]) => state))].sort();
+const quantumDemoCities = [...new Set([...apTelanganaPlanningCities, ...indiaPlanningLocations.map(([, city]) => city)])];
+
 function haversineDistance(first, second) {
-  const [lat1, lon1] = quantumDemoCityCoordinates[first];
-  const [lat2, lon2] = quantumDemoCityCoordinates[second];
+  const [lat1, lon1] = quantumDemoCityCoordinates[first] || indiaPlanningLocationCoordinates[first];
+  const [lat2, lon2] = quantumDemoCityCoordinates[second] || indiaPlanningLocationCoordinates[second];
   const toRadians = degrees => degrees * Math.PI / 180;
   const earthRadiusKm = 6371;
   const latitudeDistance = toRadians(lat2 - lat1);
@@ -156,11 +201,44 @@ function runBrowserRouteFallback(cities) {
       bestRoute = route;
     }
   }
+  const classicalRoute = [start];
+  const classicalRemaining = [...remaining];
+  while (classicalRemaining.length) {
+    const current = classicalRoute[classicalRoute.length - 1];
+    let nearestIndex = 0;
+    let nearestDistance = Infinity;
+    classicalRemaining.forEach((city,index) => {
+      const distance = haversineDistance(current, city);
+      if (distance < nearestDistance) {
+        nearestDistance = distance;
+        nearestIndex = index;
+      }
+    });
+    classicalRoute.push(classicalRemaining.splice(nearestIndex, 1)[0]);
+  }
+  const classicalDistance = classicalRoute.slice(1).reduce((total, city, index) =>
+    total + haversineDistance(classicalRoute[index], city), 0);
+  const averageSpeedKmh = 55;
+  const fuelEfficiencyKmPerLitre = 7;
+  const fuelPricePerLitre = 105;
+  const comparison = route => {
+    const distance = route.slice(1).reduce((total, city, index) =>
+      total + haversineDistance(route[index], city), 0);
+    return {
+      distance_km: Number(distance.toFixed(2)),
+      time_hours: Number((distance / averageSpeedKmh).toFixed(2)),
+      fuel_litres: Number((distance / fuelEfficiencyKmPerLitre).toFixed(2)),
+      estimated_cost: Number(((distance / fuelEfficiencyKmPerLitre) * fuelPricePerLitre).toFixed(2))
+    };
+  };
   return {
     route: bestRoute,
     distance_km: Number(bestDistance.toFixed(2)),
     valid_measurement_probability: 1,
-    method: "Browser quantum-inspired route fallback (exact classical benchmark)"
+    method: "Browser planning fallback (exact route benchmark)",
+    classical_route: classicalRoute,
+    classical_metrics: comparison(classicalRoute),
+    planned_metrics: comparison(bestRoute)
   };
 }
 
@@ -272,6 +350,7 @@ function QuantumOperationsWorkspace() {
   const [selectedCities, setSelectedCities] = useState(["Vijayawada", "Guntur", "Amaravati"]);
   const [citySearch, setCitySearch] = useState("");
   const [cityPickerOpen, setCityPickerOpen] = useState(false);
+  const [cityState, setCityState] = useState("All India");
   const [runResult, setRunResult] = useState(null);
   const [runError, setRunError] = useState("");
   const [running, setRunning] = useState(false);
@@ -282,11 +361,15 @@ function QuantumOperationsWorkspace() {
   const decisionProfile = decisionSupportProfiles[selectedUseCase] || decisionSupportProfiles.UC038;
   const citySuggestions = useMemo(() => {
     const query = citySearch.trim().toLowerCase();
+    const stateCities = cityState === "All India"
+      ? quantumDemoCities
+      : indiaPlanningLocations.filter(([state]) => state === cityState).map(([, city]) => city);
     return quantumDemoCities
+      .filter(city => stateCities.includes(city))
       .filter(city => !selectedCities.includes(city))
       .filter(city => !query || city.toLowerCase().includes(query))
       .slice(0, 8);
-  }, [citySearch, selectedCities]);
+  }, [citySearch, selectedCities, cityState]);
 
   useEffect(() => {
     if (!API_BASE) {
@@ -333,7 +416,13 @@ function QuantumOperationsWorkspace() {
         });
         const data = await response.json();
         if (!response.ok || !data.success) throw new Error(data.error || "Quantum execution failed");
-        setRunResult(data.quantum);
+        const fallback = runBrowserRouteFallback(selectedCities);
+        setRunResult({
+          ...data.quantum,
+          classical_route: fallback.classical_route,
+          classical_metrics: fallback.classical_metrics,
+          planned_metrics: fallback.planned_metrics
+        });
       } else {
         setRunResult(runBrowserRouteFallback(selectedCities));
       }
@@ -380,8 +469,8 @@ function QuantumOperationsWorkspace() {
       </section>
 
       <section className="quantum-offline-note" aria-label="Offline quantum planning availability">
-        <b>Planning coverage: {quantumDemoCities.length} AP and Telangana locations</b>
-        <p>This is static district/location planning coverage, not a live traffic or connected-network feed. The catalogue and browser planning comparisons remain available. Real-time government operations require authenticated live road, traffic, port, rail and weather APIs.</p>
+        <b>Planning coverage: {indiaPlanningStates.length} states / UTs and {quantumDemoCities.length} curated planning locations</b>
+        <p>This is curated static planning coverage, not every locality and not a live traffic or connected-network feed. The catalogue and planning comparisons remain available. Real-time government operations require authenticated live road, traffic, port, rail and weather APIs.</p>
       </section>
 
       <section className="quantum-framework-panel" aria-label="Quantum framework stack">
@@ -417,17 +506,25 @@ function QuantumOperationsWorkspace() {
             {selectedCities.length === 0 && <small className="quantum-no-cities">No cities selected</small>}
           </div>
           <div className="quantum-city-search-wrap">
-            <Search />
-            <input
-              type="search"
-              value={citySearch}
-              onChange={event => setCitySearch(event.target.value)}
-              onFocus={() => setCityPickerOpen(true)}
-              onBlur={() => window.setTimeout(() => setCityPickerOpen(false), 120)}
-              placeholder={selectedCities.length >= 6 ? "Maximum of 6 cities reached" : "Search and add a city"}
-              disabled={selectedCities.length >= 6}
-              aria-label="Search planning cities"
-            />
+            <div className="quantum-location-controls">
+              <select value={cityState} onChange={event => setCityState(event.target.value)} aria-label="Filter planning cities by state">
+                <option>All India</option>
+                {indiaPlanningStates.map(state => <option key={state}>{state}</option>)}
+              </select>
+              <div className="quantum-city-search-input">
+                <Search />
+                <input
+                  type="search"
+                  value={citySearch}
+                  onChange={event => setCitySearch(event.target.value)}
+                  onFocus={() => setCityPickerOpen(true)}
+                  onBlur={() => window.setTimeout(() => setCityPickerOpen(false), 120)}
+                  placeholder={selectedCities.length >= 6 ? "Maximum of 6 cities reached" : "Search planning cities"}
+                  disabled={selectedCities.length >= 6}
+                  aria-label="Search planning cities"
+                />
+              </div>
+            </div>
             {cityPickerOpen && (
               <div className="quantum-city-suggestions">
                 {citySuggestions.length > 0 ? citySuggestions.map(city => (
@@ -453,6 +550,34 @@ function QuantumOperationsWorkspace() {
             <div><span>Distance</span><b>{runResult.distance_km} km</b></div>
             <div><span>Valid measurements</span><b>{(runResult.valid_measurement_probability * 100).toFixed(2)}%</b></div>
             <div><span>Method</span><b>{runResult.method}</b></div>
+          </div>
+        )}
+        {runResult && (
+          <div className="quantum-route-analysis">
+            <div className="quantum-route-map">
+              <MapContainer center={[20.5937,78.9629]} zoom={5} scrollWheelZoom={false}>
+                <TileLayer attribution="&copy; OpenStreetMap contributors" url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
+                {runResult.route.map((city, index) => {
+                  const coordinates = quantumDemoCityCoordinates[city] || indiaPlanningLocationCoordinates[city];
+                  return coordinates ? (
+                    <CircleMarker key={city} center={coordinates} radius={index === 0 ? 8 : 6} pathOptions={{color: index === 0 ? "#d88b45" : "#174f7a", fillOpacity: 0.9}}>
+                      <Popup>{index === 0 ? "Start · " : ""}{city}</Popup>
+                    </CircleMarker>
+                  ) : null;
+                })}
+                <Polyline positions={runResult.route.map(city => quantumDemoCityCoordinates[city] || indiaPlanningLocationCoordinates[city]).filter(Boolean)} pathOptions={{color:"#174f7a", weight:3}} />
+              </MapContainer>
+            </div>
+            {runResult.classical_metrics && runResult.planned_metrics && (
+              <div className="quantum-comparison-table">
+                <div className="quantum-comparison-head"><b>Planning comparison</b><small>Illustrative estimates; not live traffic or guaranteed quantum advantage</small></div>
+                <div className="quantum-comparison-row quantum-comparison-labels"><span>Metric</span><b>Classical nearest-neighbour</b><b>Route benchmark</b></div>
+                <div className="quantum-comparison-row"><span>Distance</span><b>{runResult.classical_metrics.distance_km} km</b><b>{runResult.planned_metrics.distance_km} km</b></div>
+                <div className="quantum-comparison-row"><span>Travel time</span><b>{runResult.classical_metrics.time_hours} hr</b><b>{runResult.planned_metrics.time_hours} hr</b></div>
+                <div className="quantum-comparison-row"><span>Fuel</span><b>{runResult.classical_metrics.fuel_litres} L</b><b>{runResult.planned_metrics.fuel_litres} L</b></div>
+                <div className="quantum-comparison-row"><span>Fuel cost</span><b>₹{runResult.classical_metrics.estimated_cost}</b><b>₹{runResult.planned_metrics.estimated_cost}</b></div>
+              </div>
+            )}
           </div>
         )}
         {runResult && (
@@ -1014,6 +1139,7 @@ export default function App() {
   const [shipmentView, setShipmentView] = useState("All shipments");
   const [selectedShipment, setSelectedShipment] = useState(null);
   const [topNotificationsOpen, setTopNotificationsOpen] = useState(false);
+  const [selectedFleetAction, setSelectedFleetAction] = useState(null);
   const [userView, setUserView] = useState("All users");
   const [addUserOpen, setAddUserOpen] = useState(false);
   const [customUsers, setCustomUsers] = useState([]);
@@ -1513,6 +1639,26 @@ export default function App() {
                 <article><small>In maintenance</small><b>5</b><span>3 scheduled</span></article>
                 <article><small>Coverage</small><b>94%</b><span>Regional network</span></article>
               </section>
+              <section className="console-panel fleet-pending-panel">
+                <div className="console-panel-title"><div><h2>Pending fleet actions</h2><p>Items requiring operator review.</p></div><button type="button" className="console-filter" onClick={() => setSelectedFleetAction({title:"Fleet action queue",detail:"Review 3 overdue and 4 active pending fleet requests.",type:"queue"})}>Open queue</button></div>
+                <div className="fleet-action-list">
+                  <button type="button" onClick={() => setSelectedFleetAction({title:"Vehicle QT-82 assignment",detail:"Assign an available vehicle to consignment QT-24891.",type:"assignment"})}><b>Vehicle assignment overdue</b><span>QT-82 · Vijayawada · 38 min overdue</span><ChevronRight /></button>
+                  <button type="button" onClick={() => setSelectedFleetAction({title:"Maintenance approval",detail:"QT-74 requires brake inspection approval before dispatch.",type:"maintenance"})}><b>Maintenance approval</b><span>QT-74 · Guntur · scheduled today</span><ChevronRight /></button>
+                  <button type="button" onClick={() => setSelectedFleetAction({title:"Driver document review",detail:"Mahesh Prasad submitted a licence renewal for verification.",type:"document"})}><b>Driver document review</b><span>Mahesh Prasad · Vijayawada</span><ChevronRight /></button>
+                </div>
+              </section>
+              {selectedFleetAction && (
+                <div className="detail-overlay" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) setSelectedFleetAction(null); }}>
+                  <section className="shipment-detail fleet-action-detail" role="dialog" aria-modal="true" aria-labelledby="fleet-action-title">
+                    <header><div><p className="console-breadcrumb">Pending fleet action</p><h2 id="fleet-action-title">{selectedFleetAction.title}</h2></div><button type="button" onClick={() => setSelectedFleetAction(null)} aria-label="Close fleet action"><X /></button></header>
+                    <p>{selectedFleetAction.detail}</p>
+                    <footer>
+                      <button type="button" className="console-secondary" onClick={() => setSelectedFleetAction(null)}>Close</button>
+                      <button type="button" className="console-primary" onClick={() => { setConsoleNotice(`${selectedFleetAction.title} completed in the demonstration workspace.`); setSelectedFleetAction(null); }}>Complete action</button>
+                    </footer>
+                  </section>
+                </div>
+              )}
               <section className="console-panel">
                 <div className="console-panel-title"><div><h2>Fleet register</h2><p>Demonstration vehicle assignments.</p></div><button type="button" className="console-filter" onClick={() => setConsoleNotice("Fleet register refreshed.")}>Refresh</button></div>
                 <div className="table-wrap"><table className="console-table"><thead><tr><th>Vehicle</th><th>Driver</th><th>Region</th><th>Status</th><th></th></tr></thead><tbody>
