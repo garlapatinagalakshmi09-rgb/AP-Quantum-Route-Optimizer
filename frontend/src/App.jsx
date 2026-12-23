@@ -46,7 +46,11 @@ const API_BASE = configuredApiUrl ||
 
 const quantumDemoCities = [
   "Vijayawada", "Guntur", "Amaravati", "Tenali", "Machilipatnam",
-  "Eluru", "Ongole", "Visakhapatnam", "Tirupati", "Nellore"
+  "Eluru", "Ongole", "Visakhapatnam", "Tirupati", "Nellore",
+  "Kurnool", "Kadapa", "Anantapur", "Rajahmundry", "Kakinada",
+  "Srikakulam", "Vizianagaram", "Tiruvuru", "Nandyal", "Chittoor",
+  "Hyderabad", "Warangal", "Karimnagar", "Nizamabad", "Khammam",
+  "Nalgonda", "Mahbubnagar", "Sangareddy", "Adilabad", "Siddipet"
 ];
 
 const quantumDemoCityCoordinates = {
@@ -59,7 +63,27 @@ const quantumDemoCityCoordinates = {
   Ongole: [15.5057, 80.0499],
   Visakhapatnam: [17.6868, 83.2185],
   Tirupati: [13.6288, 79.4192],
-  Nellore: [14.4426, 79.9865]
+  Nellore: [14.4426, 79.9865],
+  Kurnool: [15.8281, 78.0373],
+  Kadapa: [14.4673, 78.8242],
+  Anantapur: [14.6819, 77.6006],
+  Rajahmundry: [16.9947, 81.7800],
+  Kakinada: [16.9891, 82.2475],
+  Srikakulam: [18.2949, 83.8938],
+  Vizianagaram: [18.1067, 83.3956],
+  Tiruvuru: [16.9067, 80.5817],
+  Nandyal: [15.4786, 78.4836],
+  Chittoor: [13.2172, 79.1003],
+  Hyderabad: [17.3850, 78.4867],
+  Warangal: [17.9784, 79.5941],
+  Karimnagar: [18.4386, 79.1288],
+  Nizamabad: [18.6725, 78.0941],
+  Khammam: [17.2473, 80.1514],
+  Nalgonda: [17.0575, 79.2674],
+  Mahbubnagar: [16.7488, 77.9850],
+  Sangareddy: [17.6193, 78.0820],
+  Adilabad: [19.6641, 78.5320],
+  Siddipet: [18.1048, 78.8521]
 };
 
 function haversineDistance(first, second) {
@@ -321,9 +345,9 @@ function QuantumOperationsWorkspace() {
         </div>
       </section>
 
-      <section className="quantum-runner">
+      {selectedUseCase === "UC038" && <section className="quantum-runner">
         <div className="quantum-runner-heading">
-          <div><b>Run route optimisation demo</b><span>Select 2–6 cities; the first selected city is fixed as the start.</span></div>
+          <div><b>UC038 — Run route optimisation demo</b><span>Select 2–6 planning cities; the first selected city is fixed as the start.</span></div>
           <button type="button" className="console-primary" onClick={runQuantumDemo} disabled={running}>
           {running ? "Running..." : "Run optimisation demo"}
           </button>
@@ -348,7 +372,7 @@ function QuantumOperationsWorkspace() {
         {runResult && (
           <p className="quantum-run-note">When the live quantum API is unavailable, this demo uses an in-browser quantum-inspired route fallback and shows the exact route benchmark.</p>
         )}
-      </section>
+      </section>}
 
       <section className="quantum-workflow">
         <div><span>1</span><b>Identify problem</b><p>Select a logistics decision and its constraints.</p></div>
@@ -399,7 +423,7 @@ function QuantumOperationsWorkspace() {
       <section className="decision-support-panel" aria-labelledby="decision-support-title">
         <div className="decision-support-heading">
           <div>
-            <p>Scenario comparison</p>
+            <p>{useCase.id} scenario comparison</p>
             <h2 id="decision-support-title">{useCase.id} — Classical vs quantum-inspired decision support</h2>
           </div>
           <small>Illustrative planning model</small>
