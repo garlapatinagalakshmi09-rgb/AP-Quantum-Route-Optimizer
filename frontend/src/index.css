@@ -1842,6 +1842,26 @@ td b { color: #34364b; }
 .console-title span { color: #728197; font-size: 9px; }
 .global-search { width: 270px; margin-left: auto; border: 1px solid #cbd5df; border-radius: 3px; padding: 7px 9px; background: #fff; }
 .topbar > .icon-button { margin-left: 0; }
+.topbar { position: relative; }
+.top-notifications { position: absolute; z-index: 50; top: 58px; right: 120px; width: 300px; display: grid; border: 1px solid #cbd5df; background: #fff; box-shadow: 0 12px 30px rgba(23,50,77,.18); }
+.top-notifications > div { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; border-bottom: 1px solid #e5ebf0; }
+.top-notifications > div b { color: #17324d; font-size: 11px; }
+.top-notifications > div button { display: grid; place-items: center; border: 0; background: transparent; cursor: pointer; }
+.top-notifications > div button svg { width: 14px; }
+.top-notifications > button { display: grid; gap: 2px; padding: 9px 12px; text-align: left; border: 0; border-bottom: 1px solid #edf0f3; background: #fff; cursor: pointer; }
+.top-notifications > button:hover { background: #f3f7fa; }
+.top-notifications > button b { color: #304a62; font-size: 10px; }
+.top-notifications > button span { color: #68788b; font-size: 9px; }
+.top-notifications > .top-notifications-view { color: #174f7a; text-align: center; font-size: 9px; font-weight: 800; }
+.analytics-bars { height: 220px; display: flex; align-items: end; gap: 20px; padding: 20px 30px 12px; border-top: 1px solid #edf0f3; }
+.analytics-bars div { height: 100%; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: end; gap: 6px; }
+.analytics-bars i { width: 100%; max-width: 48px; background: #174f7a; }
+.analytics-bars span { color: #68788b; font-size: 9px; }
+.settings-panel { max-width: 760px; }
+.settings-fields { display: grid; gap: 14px; padding: 18px; }
+.settings-fields label:not(.settings-check) { display: grid; gap: 6px; color: #53667d; font-size: 10px; font-weight: 700; }
+.settings-fields input[type="text"], .settings-fields input[type="email"], .settings-fields input:not([type]) { height: 34px; padding: 7px 9px; border: 1px solid #cbd5df; }
+.settings-check { display: flex; align-items: center; gap: 8px; color: #304a62; font-size: 10px; }
 
 .console-page {
   max-width: 1240px;
@@ -1893,9 +1913,28 @@ td b { color: #34364b; }
 .quantum-runner-heading > div { display: grid; gap: 3px; }
 .quantum-runner-heading b { color: #17324d; font-size: 12px; }
 .quantum-runner-heading span { color: #68788b; font-size: 9px; }
-.quantum-city-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin-top: 12px; }
-.quantum-city-grid label { display: flex; align-items: center; gap: 6px; min-height: 32px; padding: 7px; color: #45566c; border: 1px solid #dce3eb; font-size: 9px; }
-.quantum-city-grid input { accent-color: #174f7a; }
+.quantum-city-picker { display: grid; gap: 8px; margin-top: 12px; }
+.quantum-selected-cities { display: flex; flex-wrap: wrap; gap: 6px; min-height: 32px; }
+.quantum-city-chip { display: inline-flex; align-items: center; gap: 5px; min-height: 30px; padding: 5px 6px 5px 9px; color: #304a62; border: 1px solid #cbd7e2; background: #fff; font-size: 9px; }
+.quantum-city-chip.start { border-color: #174f7a; background: #edf4f8; }
+.quantum-city-chip small { padding: 2px 4px; color: #fff; background: #174f7a; font-size: 7px; text-transform: uppercase; }
+.quantum-city-chip b { font-size: 9px; }
+.quantum-city-chip button { width: 20px; height: 20px; display: grid; place-items: center; padding: 0; border: 0; color: #68788b; background: transparent; cursor: pointer; }
+.quantum-city-chip button svg { width: 12px; height: 12px; }
+.quantum-no-cities { align-self: center; color: #68788b; font-size: 9px; }
+.quantum-city-search-wrap { position: relative; max-width: 420px; }
+.quantum-city-search-wrap > svg { position: absolute; left: 10px; top: 10px; width: 14px; height: 14px; color: #68788b; pointer-events: none; }
+.quantum-city-search-wrap input { width: 100%; height: 34px; box-sizing: border-box; padding: 7px 10px 7px 32px; color: #304a62; border: 1px solid #bfcdda; background: #fff; outline: none; font-size: 10px; }
+.quantum-city-search-wrap input:focus { border-color: #174f7a; box-shadow: 0 0 0 2px #dceaf3; }
+.quantum-city-search-wrap input:disabled { background: #f1f3f5; }
+.quantum-city-suggestions { position: absolute; z-index: 20; left: 0; right: 0; top: 38px; display: grid; max-height: 220px; overflow-y: auto; border: 1px solid #cbd7e2; background: #fff; box-shadow: 0 8px 20px rgba(23, 50, 77, .16); }
+.quantum-city-suggestions button { display: flex; align-items: center; gap: 7px; min-height: 32px; padding: 7px 10px; text-align: left; border: 0; border-bottom: 1px solid #edf0f3; color: #304a62; background: #fff; font-size: 10px; cursor: pointer; }
+.quantum-city-suggestions button:last-child { border-bottom: 0; }
+.quantum-city-suggestions button:hover { background: #edf4f8; }
+.quantum-city-suggestions button svg { width: 12px; height: 12px; color: #174f7a; }
+.quantum-city-suggestions > span { padding: 10px; color: #68788b; font-size: 9px; }
+.quantum-city-picker-meta { display: flex; align-items: center; justify-content: space-between; max-width: 420px; color: #68788b; font-size: 9px; }
+.quantum-city-picker-meta button { padding: 0; border: 0; color: #174f7a; background: transparent; font-size: 9px; cursor: pointer; }
 .quantum-run-error { margin: 10px 0 0; color: #b42318; font-size: 10px; }
 .quantum-run-note { margin: 9px 0 0; padding: 8px 10px; color: #53667d; border-left: 3px solid #174f7a; background: #f4f7fa; font-size: 9px; line-height: 1.45; }
 .quantum-run-result { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
@@ -2333,7 +2372,8 @@ td b { color: #34364b; }
   .quantum-framework-panel,
   .quantum-runner-heading { align-items: flex-start; flex-direction: column; }
   .quantum-framework-items { justify-content: flex-start; }
-  .quantum-city-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .quantum-city-search-wrap,
+  .quantum-city-picker-meta { max-width: none; }
   .quantum-run-result { grid-template-columns: 1fr 1fr; }
   .quantum-workflow { grid-template-columns: 1fr; }
   .quantum-console-layout { grid-template-columns: 1fr; }

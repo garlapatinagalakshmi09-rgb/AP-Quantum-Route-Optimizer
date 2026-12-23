@@ -270,6 +270,8 @@ function QuantumOperationsWorkspace() {
   const [selectedUseCase, setSelectedUseCase] = useState(logisticsQuantumUseCases[0].id);
   const [frameworkStatus, setFrameworkStatus] = useState(null);
   const [selectedCities, setSelectedCities] = useState(["Vijayawada", "Guntur", "Amaravati"]);
+  const [citySearch, setCitySearch] = useState("");
+  const [cityPickerOpen, setCityPickerOpen] = useState(false);
   const [runResult, setRunResult] = useState(null);
   const [runError, setRunError] = useState("");
   const [running, setRunning] = useState(false);
@@ -278,6 +280,13 @@ function QuantumOperationsWorkspace() {
   const [decisionResult, setDecisionResult] = useState(null);
   const useCase = logisticsQuantumUseCases.find(item => item.id === selectedUseCase) || logisticsQuantumUseCases[0];
   const decisionProfile = decisionSupportProfiles[selectedUseCase] || decisionSupportProfiles.UC038;
+  const citySuggestions = useMemo(() => {
+    const query = citySearch.trim().toLowerCase();
+    return quantumDemoCities
+      .filter(city => !selectedCities.includes(city))
+      .filter(city => !query || city.toLowerCase().includes(query))
+      .slice(0, 8);
+  }, [citySearch, selectedCities]);
 
   useEffect(() => {
     if (!API_BASE) {
@@ -290,12 +299,17 @@ function QuantumOperationsWorkspace() {
       .catch(() => setFrameworkStatus(null));
   }, []);
 
-  const toggleCity = city => {
+  const addCity = city => {
     setSelectedCities(current => {
-      if (current.includes(city)) return current.filter(item => item !== city);
-      if (current.length >= 6) return current;
+      if (current.includes(city) || current.length >= 6) return current;
       return [...current, city];
     });
+    setCitySearch("");
+    setCityPickerOpen(false);
+  };
+
+  const removeCity = city => {
+    setSelectedCities(current => current.filter(item => item !== city));
   };
 
   const runQuantumDemo = async () => {
@@ -389,13 +403,48 @@ function QuantumOperationsWorkspace() {
           {running ? "Running..." : "Run optimisation demo"}
           </button>
         </div>
-        <div className="quantum-city-grid">
-          {quantumDemoCities.map(city => (
-            <label key={city}>
-              <input type="checkbox" checked={selectedCities.includes(city)} onChange={() => toggleCity(city)} />
-              {city}
-            </label>
-          ))}
+        <div className="quantum-city-picker">
+          <div className="quantum-selected-cities" aria-label="Selected planning cities">
+            {selectedCities.map((city, index) => (
+              <span className={`quantum-city-chip ${index === 0 ? "start" : ""}`} key={city}>
+                {index === 0 && <small>Start</small>}
+                <b>{city}</b>
+                <button type="button" onClick={() => removeCity(city)} aria-label={`Remove ${city}`}>
+                  <X />
+                </button>
+              </span>
+            ))}
+            {selectedCities.length === 0 && <small className="quantum-no-cities">No cities selected</small>}
+          </div>
+          <div className="quantum-city-search-wrap">
+            <Search />
+            <input
+              type="search"
+              value={citySearch}
+              onChange={event => setCitySearch(event.target.value)}
+              onFocus={() => setCityPickerOpen(true)}
+              onBlur={() => window.setTimeout(() => setCityPickerOpen(false), 120)}
+              placeholder={selectedCities.length >= 6 ? "Maximum of 6 cities reached" : "Search and add a city"}
+              disabled={selectedCities.length >= 6}
+              aria-label="Search planning cities"
+            />
+            {cityPickerOpen && (
+              <div className="quantum-city-suggestions">
+                {citySuggestions.length > 0 ? citySuggestions.map(city => (
+                  <button type="button" key={city} onMouseDown={event => event.preventDefault()} onClick={() => addCity(city)}>
+                    <Plus />
+                    {city}
+                  </button>
+                )) : <span>No matching cities available</span>}
+              </div>
+            )}
+          </div>
+          <div className="quantum-city-picker-meta">
+            <span>{selectedCities.length} of 6 selected</span>
+            {selectedCities.length > 0 && (
+              <button type="button" onClick={() => setSelectedCities([])}>Clear all</button>
+            )}
+          </div>
         </div>
         {runError && <p className="quantum-run-error">{runError}</p>}
         {runResult && (
@@ -964,6 +1013,17 @@ export default function App() {
   const [consoleNotice, setConsoleNotice] = useState("");
   const [shipmentView, setShipmentView] = useState("All shipments");
   const [selectedShipment, setSelectedShipment] = useState(null);
+  const [topNotificationsOpen, setTopNotificationsOpen] = useState(false);
+  const [userView, setUserView] = useState("All users");
+  const [addUserOpen, setAddUserOpen] = useState(false);
+  const [customUsers, setCustomUsers] = useState([]);
+  const [newUser, setNewUser] = useState({ name: "", email: "", role: "Operations", region: "" });
+  const [settingsDraft, setSettingsDraft] = useState({
+    portalName: "AP Logistics Operations",
+    alertsEmail: "operations@demo.ap.gov",
+    maintenanceAlerts: true,
+    weeklyReports: true
+  });
   const [publicView, setPublicView] = useState("home");
   const [portalSearch, setPortalSearch] = useState("");
   const [portalSearchMessage, setPortalSearchMessage] = useState("");
@@ -1022,6 +1082,21 @@ export default function App() {
       service: "Standard road freight",
       pickupDate: ""
     });
+  }
+
+  function createUser(event) {
+    event.preventDefault();
+    if (!newUser.name.trim() || !newUser.email.trim()) return;
+    setCustomUsers(current => [...current, {
+      name: newUser.name.trim(),
+      email: newUser.email.trim(),
+      role: newUser.role,
+      region: newUser.region.trim() || "Unassigned",
+      status: "Pending"
+    }]);
+    setConsoleNotice(`User ${newUser.name.trim()} was added for approval.`);
+    setAddUserOpen(false);
+    setNewUser({ name: "", email: "", role: "Operations", region: "" });
   }
 
   function enterDemo() {
@@ -1394,9 +1469,26 @@ export default function App() {
           </div>
           <div className="global-search">
             <Search size={17} />
-            <input value={query} onChange={event => setQuery(event.target.value)} placeholder="Search records" />
+            <input
+              value={query}
+              onChange={event => setQuery(event.target.value)}
+              onKeyDown={event => {
+                if (event.key === "Enter" && query.trim()) setActiveNav("Shipments");
+              }}
+              placeholder="Search records"
+            />
           </div>
-          <button type="button" className="icon-button" aria-label="Notifications"><Bell size={19} /><i /></button>
+          <button type="button" className="icon-button" aria-label="Notifications" onClick={() => setTopNotificationsOpen(current => !current)}>
+            <Bell size={19} /><i />
+          </button>
+          {topNotificationsOpen && (
+            <div className="top-notifications">
+              <div><b>Notifications</b><button type="button" onClick={() => setTopNotificationsOpen(false)} aria-label="Close notifications"><X /></button></div>
+              <button type="button" onClick={() => { setActiveNav("Notifications"); setTopNotificationsOpen(false); }}><b>Route delay</b><span>QT-17 · Guntur corridor</span></button>
+              <button type="button" onClick={() => { setActiveNav("Users"); setTopNotificationsOpen(false); }}><b>Approval pending</b><span>New driver account awaiting verification</span></button>
+              <button type="button" className="top-notifications-view" onClick={() => { setActiveNav("Notifications"); setTopNotificationsOpen(false); }}>View all notifications</button>
+            </div>
+          )}
           <div className="profile">
             <div className="avatar">{session.role.slice(0, 1)}</div>
             <div><b>Demo User</b><small>{session.role}</small></div>
@@ -1408,36 +1500,110 @@ export default function App() {
             <QuantumOperationsWorkspace />
           ) : session.role === "Customer" ? (
             <CustomerWorkspace activeNav={activeNav} setActiveNav={setActiveNav} />
+          ) : activeNav === "Fleet" ? (
+            <>
+              {consoleNotice && <div className="console-notice" role="status">{consoleNotice}<button type="button" onClick={() => setConsoleNotice("")} aria-label="Dismiss notice"><X size={15} /></button></div>}
+              <section className="console-heading">
+                <div><p className="console-breadcrumb">Operations / Fleet</p><h1>Fleet</h1><p>Assigned vehicles, availability and driver coverage.</p></div>
+                <button type="button" className="console-primary" onClick={() => setActiveNav("Shipments")}><Plus size={16} /> Assign vehicle</button>
+              </section>
+              <section className="console-metrics">
+                <article><small>Vehicles on duty</small><b>42</b><span>86% assigned</span></article>
+                <article><small>Available</small><b>18</b><span>Ready for dispatch</span></article>
+                <article><small>In maintenance</small><b>5</b><span>3 scheduled</span></article>
+                <article><small>Coverage</small><b>94%</b><span>Regional network</span></article>
+              </section>
+              <section className="console-panel">
+                <div className="console-panel-title"><div><h2>Fleet register</h2><p>Demonstration vehicle assignments.</p></div><button type="button" className="console-filter" onClick={() => setConsoleNotice("Fleet register refreshed.")}>Refresh</button></div>
+                <div className="table-wrap"><table className="console-table"><thead><tr><th>Vehicle</th><th>Driver</th><th>Region</th><th>Status</th><th></th></tr></thead><tbody>
+                  <tr><td><b>QT-91</b></td><td>Ravi Kumar</td><td>Vijayawada</td><td><span className="console-status active">On duty</span></td><td><button type="button" className="row-action" onClick={() => setConsoleNotice("QT-91 details opened.")}>Details</button></td></tr>
+                  <tr><td><b>QT-87</b></td><td>Anita R.</td><td>Guntur</td><td><span className="console-status active">On duty</span></td><td><button type="button" className="row-action" onClick={() => setConsoleNotice("QT-87 details opened.")}>Details</button></td></tr>
+                  <tr><td><b>QT-82</b></td><td>Unassigned</td><td>Amaravati</td><td><span className="console-status review">Available</span></td><td><button type="button" className="row-action" onClick={() => setActiveNav("Shipments")}>Assign</button></td></tr>
+                </tbody></table></div>
+              </section>
+            </>
+          ) : activeNav === "Analytics" ? (
+            <>
+              {consoleNotice && <div className="console-notice" role="status">{consoleNotice}<button type="button" onClick={() => setConsoleNotice("")} aria-label="Dismiss notice"><X size={15} /></button></div>}
+              <section className="console-heading"><div><p className="console-breadcrumb">Operations / Analytics</p><h1>Analytics</h1><p>Network performance and operational trends.</p></div><button type="button" className="console-secondary" onClick={() => setConsoleNotice("Analytics report prepared.")}>Export report</button></section>
+              <section className="console-metrics"><article><small>On-time movements</small><b>94.8%</b><span>+1.2% this period</span></article><article><small>Average route time</small><b>2.4 hr</b><span>-8 min this period</span></article><article><small>Delayed consignments</small><b>12</b><span>9.4% of open records</span></article><article><small>Fleet utilisation</small><b>86%</b><span>Target 82%</span></article></section>
+              <section className="console-panel"><div className="console-panel-title"><div><h2>Movement trend</h2><p>Completed consignments by reporting period.</p></div><button type="button" className="console-filter" onClick={() => setConsoleNotice("Showing the current reporting period.")}>This month <ChevronRight size={14} /></button></div><div className="analytics-bars" aria-label="Movement trend chart">{[58,72,64,81,76,92,88].map((height,index) => <div key={index}><i style={{height: `${height}%`}} /><span>{["M","T","W","T","F","S","S"][index]}</span></div>)}</div></section>
+            </>
+          ) : activeNav === "Settings" ? (
+            <>
+              {consoleNotice && <div className="console-notice" role="status">{consoleNotice}<button type="button" onClick={() => setConsoleNotice("")} aria-label="Dismiss notice"><X size={15} /></button></div>}
+              <section className="console-heading"><div><p className="console-breadcrumb">Administration / Settings</p><h1>Settings</h1><p>Configure the demonstration workspace.</p></div><button type="button" className="console-primary" onClick={() => setConsoleNotice("Workspace settings saved.")}>Save changes</button></section>
+              <section className="console-panel settings-panel">
+                <div className="console-panel-title"><div><h2>Workspace preferences</h2><p>These settings apply to the local demonstration session.</p></div></div>
+                <div className="settings-fields">
+                  <label><span>Workspace name</span><input value={settingsDraft.portalName} onChange={event => setSettingsDraft(current => ({...current, portalName: event.target.value}))} /></label>
+                  <label><span>Operations alert email</span><input type="email" value={settingsDraft.alertsEmail} onChange={event => setSettingsDraft(current => ({...current, alertsEmail: event.target.value}))} /></label>
+                  <label className="settings-check"><input type="checkbox" checked={settingsDraft.maintenanceAlerts} onChange={event => setSettingsDraft(current => ({...current, maintenanceAlerts: event.target.checked}))} /><span>Maintenance and system alerts</span></label>
+                  <label className="settings-check"><input type="checkbox" checked={settingsDraft.weeklyReports} onChange={event => setSettingsDraft(current => ({...current, weeklyReports: event.target.checked}))} /><span>Weekly operations report</span></label>
+                </div>
+              </section>
+            </>
+          ) : activeNav === "Notifications" ? (
+            <>
+              {consoleNotice && <div className="console-notice" role="status">{consoleNotice}<button type="button" onClick={() => setConsoleNotice("")} aria-label="Dismiss notice"><X size={15} /></button></div>}
+              <section className="console-heading"><div><p className="console-breadcrumb">Workspace / Notifications</p><h1>Notifications</h1><p>Service notices and operational advisories.</p></div><button type="button" className="console-secondary" onClick={() => setConsoleNotice("Notifications marked as read.")}>Mark all read</button></section>
+              <section className="console-panel"><div className="exception-list"><div><AlertTriangle /><b>Route delay</b><span>QT-17 · Guntur corridor · 24 minute estimate</span><small>18 min ago</small></div><div><Bell /><b>Approval pending</b><span>New driver account awaiting verification</span><small>32 min ago</small></div><div><CloudSun /><b>Weather advisory</b><span>Heavy rain reported near coastal Guntur</span><small>1 hr ago</small></div></div></section>
+            </>
           ) : activeNav === "Users" ? (
             <>
+              {consoleNotice && <div className="console-notice" role="status">{consoleNotice}<button type="button" onClick={() => setConsoleNotice("")} aria-label="Dismiss notice"><X size={15} /></button></div>}
               <section className="console-heading">
                 <div>
                   <p className="console-breadcrumb">Administration / Users</p>
                   <h1>Users and permissions</h1>
                   <p>Manage portal accounts, assigned roles and account status.</p>
                 </div>
-                <button type="button" className="console-primary"><Plus size={16} /> Add user</button>
+                <button type="button" className="console-primary" onClick={() => setAddUserOpen(true)}><Plus size={16} /> Add user</button>
               </section>
 
+              {addUserOpen && (
+                <div className="detail-overlay booking-overlay" role="presentation" onMouseDown={event => {
+                  if (event.target === event.currentTarget) setAddUserOpen(false);
+                }}>
+                  <section className="booking-detail" role="dialog" aria-modal="true" aria-labelledby="add-user-title">
+                    <header><div><p className="console-breadcrumb">User administration</p><h2 id="add-user-title">Add user</h2></div><button type="button" onClick={() => setAddUserOpen(false)} aria-label="Close add user"><X /></button></header>
+                    <form onSubmit={createUser}>
+                      <div className="booking-form-content">
+                        <div className="booking-fields booking-fields-two">
+                          <label><span>Name</span><input value={newUser.name} onChange={event => setNewUser(current => ({...current, name: event.target.value}))} required /></label>
+                          <label><span>Email</span><input type="email" value={newUser.email} onChange={event => setNewUser(current => ({...current, email: event.target.value}))} required /></label>
+                          <label><span>Role</span><select value={newUser.role} onChange={event => setNewUser(current => ({...current, role: event.target.value}))}><option>Operations</option><option>Driver</option><option>Customer</option><option>Admin</option></select></label>
+                          <label><span>Department / region</span><input value={newUser.region} onChange={event => setNewUser(current => ({...current, region: event.target.value}))} /></label>
+                        </div>
+                      </div>
+                      <footer><button type="button" className="console-secondary" onClick={() => setAddUserOpen(false)}>Cancel</button><button type="submit" className="console-primary">Add user</button></footer>
+                    </form>
+                  </section>
+                </div>
+              )}
+
               <section className="console-tabs" aria-label="User views">
-                <button type="button" className="active">All users <b>24</b></button>
-                <button type="button">Pending approval <b>3</b></button>
-                <button type="button">Inactive <b>2</b></button>
+                {[["All users","24"],["Pending approval","3"],["Inactive","2"]].map(([label,count]) => (
+                  <button type="button" key={label} className={userView === label ? "active" : ""} onClick={() => setUserView(label)}>{label} <b>{count}</b></button>
+                ))}
               </section>
 
               <section className="console-panel">
                 <div className="console-panel-title">
                   <div><h2>Portal users</h2><p>Accounts with access to this demonstration system.</p></div>
-                  <button type="button" className="console-filter">Filter <ChevronRight size={14} /></button>
+                  <button type="button" className="console-filter" onClick={() => setConsoleNotice(`${userView} filter applied.`)}>Filter <ChevronRight size={14} /></button>
                 </div>
                 <div className="table-wrap">
                   <table className="console-table">
                     <thead><tr><th>Name</th><th>User role</th><th>Department / region</th><th>Status</th><th>Last sign in</th><th></th></tr></thead>
                     <tbody>
-                      <tr><td><b>K. S. Rao</b><small>rao.k@demo.ap.gov</small></td><td>Operations manager</td><td>Central region</td><td><span className="console-status active">Active</span></td><td>22 Dec, 10:18</td><td><button type="button" className="row-action">Manage</button></td></tr>
-                      <tr><td><b>Anita Reddy</b><small>anita.r@demo.ap.gov</small></td><td>Fleet coordinator</td><td>Guntur</td><td><span className="console-status active">Active</span></td><td>22 Dec, 09:42</td><td><button type="button" className="row-action">Manage</button></td></tr>
-                      <tr><td><b>Mahesh Prasad</b><small>mahesh.p@demo.ap.gov</small></td><td>Driver</td><td>Vijayawada</td><td><span className="console-status review">Pending</span></td><td>Not signed in</td><td><button type="button" className="row-action">Review</button></td></tr>
-                      <tr><td><b>GreenLeaf Foods</b><small>dispatch@greenleaf.example</small></td><td>Customer</td><td>Business account</td><td><span className="console-status inactive">Inactive</span></td><td>18 Dec, 16:03</td><td><button type="button" className="row-action">Manage</button></td></tr>
+                      <tr><td><b>K. S. Rao</b><small>rao.k@demo.ap.gov</small></td><td>Operations manager</td><td>Central region</td><td><span className="console-status active">Active</span></td><td>22 Dec, 10:18</td><td><button type="button" className="row-action" onClick={() => setConsoleNotice("Managing K. S. Rao.")}>Manage</button></td></tr>
+                      <tr><td><b>Anita Reddy</b><small>anita.r@demo.ap.gov</small></td><td>Fleet coordinator</td><td>Guntur</td><td><span className="console-status active">Active</span></td><td>22 Dec, 09:42</td><td><button type="button" className="row-action" onClick={() => setConsoleNotice("Managing Anita Reddy.")}>Manage</button></td></tr>
+                      <tr><td><b>Mahesh Prasad</b><small>mahesh.p@demo.ap.gov</small></td><td>Driver</td><td>Vijayawada</td><td><span className="console-status review">Pending</span></td><td>Not signed in</td><td><button type="button" className="row-action" onClick={() => setConsoleNotice("Mahesh Prasad account opened for review.")}>Review</button></td></tr>
+                      <tr><td><b>GreenLeaf Foods</b><small>dispatch@greenleaf.example</small></td><td>Customer</td><td>Business account</td><td><span className="console-status inactive">Inactive</span></td><td>18 Dec, 16:03</td><td><button type="button" className="row-action" onClick={() => setConsoleNotice("Managing GreenLeaf Foods.")}>Manage</button></td></tr>
+                      {customUsers.map(user => (
+                        <tr key={user.email}><td><b>{user.name}</b><small>{user.email}</small></td><td>{user.role}</td><td>{user.region}</td><td><span className="console-status review">{user.status}</span></td><td>Not signed in</td><td><button type="button" className="row-action" onClick={() => setConsoleNotice(`${user.name} account opened for review.`)}>Review</button></td></tr>
+                      ))}
                     </tbody>
                   </table>
                 </div>
@@ -1765,7 +1931,11 @@ export default function App() {
                   <h1>{activeNav === "Overview" ? "Operations overview" : activeNav}</h1>
                   <p>Tuesday, 22 December · Andhra Pradesh network · Demonstration data</p>
                 </div>
-                {session.role !== "Customer" && <button type="button" className="console-primary"><Plus size={16} /> New record</button>}
+                {session.role !== "Customer" && <button type="button" className="console-primary" onClick={() => {
+                  if (activeNav === "Users") setAddUserOpen(true);
+                  else setActiveNav("Shipments");
+                  setNewShipmentOpen(activeNav !== "Users");
+                }}><Plus size={16} /> New record</button>}
               </section>
 
               <section className="console-metrics">
