@@ -1,9 +1,5 @@
 {
   "buildCommand": "npm ci && npm run build",
   "outputDirectory": "dist",
-  "functions": {
-    "api/**/*.py": {
-      "excludeFiles": "{dist,node_modules}/**"
-    }
-  }
+  "cleanUrls": true
 }
