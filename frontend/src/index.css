@@ -1928,6 +1928,28 @@ td b { color: #34364b; }
 .quantum-operational-note { margin: 10px 18px 18px; padding: 12px 14px; border-left: 3px solid #d88b45; background: #fff8f1; }
 .quantum-operational-note b { color: #17324d; font-size: 10px; }
 .quantum-operational-note p { margin: 4px 0 0; color: #68788b; font-size: 10px; line-height: 1.5; }
+.quantum-offline-note { margin: 12px 0 0; padding: 12px 14px; border-left: 3px solid #174f7a; background: #edf4f8; }
+.quantum-offline-note b { color: #17324d; font-size: 10px; }
+.quantum-offline-note p { margin: 4px 0 0; color: #53667d; font-size: 9px; line-height: 1.5; }
+.decision-support-panel { margin-top: 16px; padding: 18px; border: 1px solid #d6dee7; background: #fff; }
+.decision-support-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; }
+.decision-support-heading p { margin: 0 0 4px; color: #174f7a; font-size: 9px; font-weight: 800; letter-spacing: .5px; text-transform: uppercase; }
+.decision-support-heading h2 { margin: 0; color: #17324d; font: 800 16px "Manrope"; }
+.decision-support-heading small { padding: 5px 8px; color: #53667d; border: 1px solid #cbd5df; font-size: 8px; font-weight: 700; white-space: nowrap; }
+.decision-support-disclaimer { margin: 10px 0 14px; color: #68788b; font-size: 9px; line-height: 1.5; }
+.decision-support-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) auto; align-items: end; gap: 10px; }
+.decision-support-fields label { display: grid; gap: 5px; color: #45566c; font-size: 9px; font-weight: 700; }
+.decision-support-fields input { height: 36px; padding: 0 10px; color: #17324d; border: 1px solid #cbd5df; border-radius: 3px; background: #fff; }
+.decision-support-fields .console-primary { height: 36px; }
+.decision-support-methods { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
+.decision-support-methods div { display: grid; gap: 4px; padding: 10px; background: #f4f7fa; }
+.decision-support-methods span { color: #68788b; font-size: 8px; text-transform: uppercase; }
+.decision-support-methods b { color: #17324d; font-size: 10px; line-height: 1.35; }
+.decision-support-results { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 14px; }
+.decision-support-results div { display: grid; gap: 3px; padding: 12px 10px; border-top: 3px solid #174f7a; background: #edf4f8; }
+.decision-support-results span { color: #53667d; font-size: 8px; }
+.decision-support-results b { color: #17324d; font: 800 18px "Manrope"; }
+.decision-support-results small { color: #68788b; font-size: 8px; }
 
 .console-primary {
   min-height: 38px;
@@ -2318,4 +2340,9 @@ td b { color: #34364b; }
   .quantum-usecase-menu { grid-template-columns: repeat(2, 1fr); }
   .quantum-selected-heading { align-items: flex-start; flex-direction: column; }
   .quantum-selected-usecase dl div { grid-template-columns: 1fr; gap: 5px; }
+  .decision-support-heading { flex-direction: column; }
+  .decision-support-fields { grid-template-columns: 1fr; }
+  .decision-support-fields .console-primary { width: 100%; }
+  .decision-support-methods,
+  .decision-support-results { grid-template-columns: 1fr 1fr; }
 }

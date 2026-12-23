@@ -162,6 +162,16 @@ const logisticsQuantumUseCases = [
   }
 ];
 
+const decisionSupportProfiles = {
+  UC038: { workloadLabel: "Delivery stops", constraintsLabel: "Time windows / vehicle limits", classical: "Route-first heuristic", quantum: "QAOA / quantum-inspired routing", metric: "route cost", classicalFactor: 0.018, quantumFactor: 0.012, potentialGain: 7 },
+  UC039: { workloadLabel: "Ships / berths", constraintsLabel: "Crane and tide constraints", classical: "Priority / constraint scheduling", quantum: "QAOA / annealing-style scheduling", metric: "waiting time", classicalFactor: 0.022, quantumFactor: 0.013, potentialGain: 10 },
+  UC040: { workloadLabel: "Inventory locations", constraintsLabel: "Capacity / product-family constraints", classical: "ABC slotting and shortest-pick heuristic", quantum: "Quantum-inspired slotting / assignment", metric: "handling effort", classicalFactor: 0.016, quantumFactor: 0.011, potentialGain: 8 },
+  UC041: { workloadLabel: "Cargo units", constraintsLabel: "Weight / balance constraints", classical: "Greedy load planning", quantum: "Hybrid QAOA / annealing load assignment", metric: "load balance cost", classicalFactor: 0.02, quantumFactor: 0.012, potentialGain: 6 },
+  UC042: { workloadLabel: "Rakes / freight jobs", constraintsLabel: "Track and yard constraints", classical: "Dispatch-priority scheduling", quantum: "Quantum-inspired scheduling", metric: "detention time", classicalFactor: 0.024, quantumFactor: 0.014, potentialGain: 9 },
+  UC043: { workloadLabel: "Corridor movements", constraintsLabel: "Mode / capacity constraints", classical: "Sequential mode planning", quantum: "Hybrid multimodal optimisation", metric: "corridor cost", classicalFactor: 0.026, quantumFactor: 0.015, potentialGain: 11 },
+  UC044: { workloadLabel: "Supply nodes", constraintsLabel: "Disruption / inventory constraints", classical: "Scenario ranking and MILP", quantum: "Quantum-inspired robust network design", metric: "resilience cost", classicalFactor: 0.03, quantumFactor: 0.017, potentialGain: 12 }
+};
+
 const shipments = [
   { id: "QT-24891", customer: "Lakshmi Stores", route: "Vijayawada → Guntur", status: "In transit", eta: "42 min", progress: 68, driver: "Ravi Kumar" },
   { id: "QT-24887", customer: "GreenLeaf Foods", route: "Guntur → Amaravati", status: "Delayed", eta: "1 hr 18 min", progress: 41, driver: "Anita R." },
@@ -202,7 +212,11 @@ function QuantumOperationsWorkspace() {
   const [runResult, setRunResult] = useState(null);
   const [runError, setRunError] = useState("");
   const [running, setRunning] = useState(false);
+  const [decisionWorkload, setDecisionWorkload] = useState(100);
+  const [decisionConstraints, setDecisionConstraints] = useState(20);
+  const [decisionResult, setDecisionResult] = useState(null);
   const useCase = logisticsQuantumUseCases.find(item => item.id === selectedUseCase) || logisticsQuantumUseCases[0];
+  const decisionProfile = decisionSupportProfiles[selectedUseCase] || decisionSupportProfiles.UC038;
 
   useEffect(() => {
     if (!API_BASE) {
@@ -256,6 +270,23 @@ function QuantumOperationsWorkspace() {
     }
   };
 
+  const runDecisionComparison = () => {
+    const workload = Math.max(1, Number(decisionWorkload) || 1);
+    const constraints = Math.max(0, Number(decisionConstraints) || 0);
+    const complexity = workload * (1 + constraints / 100);
+    const classicalEstimate = Math.max(0.1, complexity * decisionProfile.classicalFactor);
+    const quantumEstimate = Math.max(0.1, complexity * decisionProfile.quantumFactor);
+    const classicalCost = Math.max(1, complexity * 0.82);
+    const quantumCost = classicalCost * (1 - decisionProfile.potentialGain / 100);
+    setDecisionResult({
+      classicalEstimate: classicalEstimate.toFixed(2),
+      quantumEstimate: quantumEstimate.toFixed(2),
+      classicalCost: classicalCost.toFixed(2),
+      quantumCost: quantumCost.toFixed(2),
+      potentialCostReduction: (((classicalCost - quantumCost) / classicalCost) * 100).toFixed(1)
+    });
+  };
+
   return (
     <div className="quantum-console">
       <section className="console-heading quantum-console-heading">
@@ -271,6 +302,11 @@ function QuantumOperationsWorkspace() {
         <article><span>Use-case catalogue</span><b>{logisticsQuantumUseCases.length}</b><small>UC038–UC044</small></article>
         <article><span>Priority domain</span><b>Logistics</b><small>Routing, scheduling and network design</small></article>
         <article><span>Execution status</span><b>{frameworkStatus ? "Qiskit available" : "API unavailable"}</b><small>{frameworkStatus?.simulator || "No live quantum backend response"}</small></article>
+      </section>
+
+      <section className="quantum-offline-note" aria-label="Offline quantum planning availability">
+        <b>Website use when live API is unavailable</b>
+        <p>The use-case catalogue and browser decision-support comparisons remain available. Route fallback can run locally for planning; it is not live Qiskit hardware or simulator execution. Live backend access is required for the repository’s Python/Qiskit QAOA result.</p>
       </section>
 
       <section className="quantum-framework-panel" aria-label="Quantum framework stack">
@@ -331,7 +367,10 @@ function QuantumOperationsWorkspace() {
               type="button"
               key={item.id}
               className={selectedUseCase === item.id ? "active" : ""}
-              onClick={() => setSelectedUseCase(item.id)}
+              onClick={() => {
+                setSelectedUseCase(item.id);
+                setDecisionResult(null);
+              }}
             >
               <span>{item.id}</span>
               <b>{item.title}</b>
@@ -355,6 +394,57 @@ function QuantumOperationsWorkspace() {
             <p>Use the problem description to scope a pilot, prepare operational data and constraints, establish a classical baseline, and only then compare an approved quantum or quantum-inspired solver.</p>
           </div>
         </article>
+      </section>
+
+      <section className="decision-support-panel" aria-labelledby="decision-support-title">
+        <div className="decision-support-heading">
+          <div>
+            <p>Scenario comparison</p>
+            <h2 id="decision-support-title">{useCase.id} — Classical vs quantum-inspired decision support</h2>
+          </div>
+          <small>Illustrative planning model</small>
+        </div>
+        <p className="decision-support-disclaimer">This is a comparative planning demonstration, not a claim of guaranteed quantum speed or advantage. Results depend on problem size, formulation, hardware, constraints and validated operational data.</p>
+        <div className="decision-support-fields">
+          <label>
+            <span>{decisionProfile.workloadLabel}</span>
+            <input type="number" min="1" value={decisionWorkload} onChange={event => setDecisionWorkload(event.target.value)} />
+          </label>
+          <label>
+            <span>{decisionProfile.constraintsLabel}</span>
+            <input type="number" min="0" value={decisionConstraints} onChange={event => setDecisionConstraints(event.target.value)} />
+          </label>
+          <button type="button" className="console-primary" onClick={runDecisionComparison}>Compare approaches</button>
+        </div>
+        <div className="decision-support-methods">
+          <div><span>Classical method</span><b>{decisionProfile.classical}</b></div>
+          <div><span>Quantum / quantum-inspired method</span><b>{decisionProfile.quantum}</b></div>
+          <div><span>Comparison metric</span><b>{decisionProfile.metric}</b></div>
+        </div>
+        {decisionResult && (
+          <div className="decision-support-results">
+            <div>
+              <span>Classical estimate</span>
+              <b>{decisionResult.classicalEstimate}</b>
+              <small>illustrative execution units</small>
+            </div>
+            <div>
+              <span>Quantum-inspired estimate</span>
+              <b>{decisionResult.quantumEstimate}</b>
+              <small>illustrative execution units</small>
+            </div>
+            <div>
+              <span>Classical cost index</span>
+              <b>{decisionResult.classicalCost}</b>
+              <small>{decisionProfile.metric}</small>
+            </div>
+            <div>
+              <span>Potential quantum-inspired cost index</span>
+              <b>{decisionResult.quantumCost}</b>
+              <small>{decisionResult.potentialCostReduction}% illustrative difference</small>
+            </div>
+          </div>
+        )}
       </section>
     </div>
   );
