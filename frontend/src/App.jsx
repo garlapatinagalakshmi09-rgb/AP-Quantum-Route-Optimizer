@@ -250,9 +250,6 @@ function QuantumOperationsWorkspace() {
       }
     } catch (error) {
       setRunResult(runBrowserRouteFallback(selectedCities));
-      setRunError(error.name === "AbortError"
-        ? "Live quantum API timed out. Showing browser fallback."
-        : "Live quantum API unavailable. Showing browser fallback.");
     } finally {
       window.clearTimeout(timeoutId);
       setRunning(false);
@@ -292,7 +289,7 @@ function QuantumOperationsWorkspace() {
         <div className="quantum-runner-heading">
           <div><b>Run route optimisation demo</b><span>Select 2–6 cities; the first selected city is fixed as the start.</span></div>
           <button type="button" className="console-primary" onClick={runQuantumDemo} disabled={running}>
-            {running ? "Running..." : "Run optimisation demo"}
+          {running ? "Running..." : "Run optimisation demo"}
           </button>
         </div>
         <div className="quantum-city-grid">
@@ -311,6 +308,9 @@ function QuantumOperationsWorkspace() {
             <div><span>Valid measurements</span><b>{(runResult.valid_measurement_probability * 100).toFixed(2)}%</b></div>
             <div><span>Method</span><b>{runResult.method}</b></div>
           </div>
+        )}
+        {runResult && (
+          <p className="quantum-run-note">When the live quantum API is unavailable, this demo uses an in-browser quantum-inspired route fallback and shows the exact route benchmark.</p>
         )}
       </section>
 
