@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
   MapContainer,
   TileLayer,
@@ -36,6 +36,13 @@ const roles = [
   { id: "Operations", label: "Operations", detail: "Fleet & dispatch", color: "#d88b45" },
   { id: "Driver", label: "Driver", detail: "Trips & live location", color: "#2a9d80" },
   { id: "Customer", label: "Customer", detail: "Track shipments", color: "#4e87cf" }
+];
+
+const API_BASE = import.meta.env.VITE_API_URL || "http://127.0.0.1:5000/api";
+
+const quantumDemoCities = [
+  "Vijayawada", "Guntur", "Amaravati", "Tenali", "Machilipatnam",
+  "Eluru", "Ongole", "Visakhapatnam", "Tirupati", "Nellore"
 ];
 
 const logisticsQuantumUseCases = [
@@ -132,7 +139,52 @@ const navByRole = {
 
 function QuantumOperationsWorkspace() {
   const [selectedUseCase, setSelectedUseCase] = useState(logisticsQuantumUseCases[0].id);
+  const [frameworkStatus, setFrameworkStatus] = useState(null);
+  const [selectedCities, setSelectedCities] = useState(["Vijayawada", "Guntur", "Amaravati"]);
+  const [runResult, setRunResult] = useState(null);
+  const [runError, setRunError] = useState("");
+  const [running, setRunning] = useState(false);
   const useCase = logisticsQuantumUseCases.find(item => item.id === selectedUseCase) || logisticsQuantumUseCases[0];
+
+  useEffect(() => {
+    fetch(`${API_BASE}/health`)
+      .then(response => response.ok ? response.json() : Promise.reject(new Error("API health check failed")))
+      .then(data => setFrameworkStatus(data.quantum_engine))
+      .catch(() => setFrameworkStatus(null));
+  }, []);
+
+  const toggleCity = city => {
+    setSelectedCities(current => {
+      if (current.includes(city)) return current.filter(item => item !== city);
+      if (current.length >= 5) return current;
+      return [...current, city];
+    });
+  };
+
+  const runQuantumDemo = async () => {
+    setRunError("");
+    setRunResult(null);
+    if (selectedCities.length < 2 || selectedCities.length > 5) {
+      setRunError("Select between 2 and 5 cities.");
+      return;
+    }
+
+    setRunning(true);
+    try {
+      const response = await fetch(`${API_BASE}/quantum`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ cities: selectedCities })
+      });
+      const data = await response.json();
+      if (!response.ok || !data.success) throw new Error(data.error || "Quantum execution failed");
+      setRunResult(data.quantum);
+    } catch (error) {
+      setRunError(error.message || "Quantum execution failed");
+    } finally {
+      setRunning(false);
+    }
+  };
 
   return (
     <div className="quantum-console">
@@ -148,7 +200,45 @@ function QuantumOperationsWorkspace() {
       <section className="quantum-use-summary">
         <article><span>Use-case catalogue</span><b>{logisticsQuantumUseCases.length}</b><small>UC038–UC044</small></article>
         <article><span>Priority domain</span><b>Logistics</b><small>Routing, scheduling and network design</small></article>
-        <article><span>Execution status</span><b>Planning</b><small>No live quantum advantage established</small></article>
+        <article><span>Execution status</span><b>{frameworkStatus ? "Qiskit available" : "API unavailable"}</b><small>{frameworkStatus?.simulator || "No live quantum backend response"}</small></article>
+      </section>
+
+      <section className="quantum-framework-panel" aria-label="Quantum framework stack">
+        <div>
+          <b>Python quantum stack</b>
+          <span>Python · Qiskit {frameworkStatus?.version || ""} · NumPy · SciPy</span>
+        </div>
+        <div className="quantum-framework-items">
+          <span>Quantum circuit: Qiskit</span>
+          <span>State simulation: Qiskit Statevector</span>
+          <span>Parameter optimisation: SciPy</span>
+        </div>
+      </section>
+
+      <section className="quantum-runner">
+        <div className="quantum-runner-heading">
+          <div><b>Run route optimisation demo</b><span>Select 2–5 cities; the first selected city is fixed as the start.</span></div>
+          <button type="button" className="console-primary" onClick={runQuantumDemo} disabled={running}>
+            {running ? "Running..." : "Run Qiskit demo"}
+          </button>
+        </div>
+        <div className="quantum-city-grid">
+          {quantumDemoCities.map(city => (
+            <label key={city}>
+              <input type="checkbox" checked={selectedCities.includes(city)} onChange={() => toggleCity(city)} />
+              {city}
+            </label>
+          ))}
+        </div>
+        {runError && <p className="quantum-run-error">{runError}</p>}
+        {runResult && (
+          <div className="quantum-run-result">
+            <div><span>Qiskit route</span><b>{runResult.route.join(" → ")}</b></div>
+            <div><span>Distance</span><b>{runResult.distance_km} km</b></div>
+            <div><span>Valid measurements</span><b>{(runResult.valid_measurement_probability * 100).toFixed(2)}%</b></div>
+            <div><span>Method</span><b>{runResult.method}</b></div>
+          </div>
+        )}
       </section>
 
       <section className="quantum-workflow">

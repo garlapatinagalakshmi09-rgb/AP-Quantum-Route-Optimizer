@@ -7,6 +7,7 @@ from scipy.optimize import minimize, linear_sum_assignment
 
 from qiskit import QuantumCircuit
 from qiskit.circuit.library import DiagonalGate
+from qiskit.quantum_info import Statevector
 
 
 from backend.classical.route_solver import CITIES, distance
@@ -297,16 +298,15 @@ def run_qaoa(
     # 8. FINAL QUANTUM STATE SIMULATION
     # --------------------------------------------------
 
-    final_state = simulate_state(best_parameters)
-
-    probabilities = np.abs(final_state) ** 2
-
+    final_circuit = create_circuit(best_parameters)
+    probabilities = np.asarray(
+        Statevector(final_circuit).probabilities(),
+        dtype=np.float64
+    )
     probabilities = probabilities / probabilities.sum()
 
-    final_circuit = create_circuit(best_parameters)
-
     # Sample computational basis measurements.
-    # Qiskit Statevector performs the quantum-state simulation.
+    # Qiskit Statevector performs the final quantum-state simulation.
     sampled_states = rng.choice(
         state_count,
         size=shots,
@@ -513,7 +513,7 @@ def get_quantum_status():
     return {
         "available": True,
         "version": "Qiskit 2.6.3",
-        "simulator": "NumPy statevector simulation with Qiskit circuit model",
+        "simulator": "Qiskit Statevector with NumPy/SciPy parameter optimization",
         "algorithm": "One-Hot Penalty-Based QAOA",
         "encoding": "One-hot binary assignment",
         "message": "One-hot QAOA simulation engine ready."
