@@ -49,6 +49,60 @@ const quantumDemoCities = [
   "Eluru", "Ongole", "Visakhapatnam", "Tirupati", "Nellore"
 ];
 
+const quantumDemoCityCoordinates = {
+  Vijayawada: [16.5062, 80.6480],
+  Guntur: [16.3067, 80.4365],
+  Amaravati: [16.5417, 80.5150],
+  Tenali: [16.2395, 80.6493],
+  Machilipatnam: [16.1875, 81.1389],
+  Eluru: [16.7107, 81.0952],
+  Ongole: [15.5057, 80.0499],
+  Visakhapatnam: [17.6868, 83.2185],
+  Tirupati: [13.6288, 79.4192],
+  Nellore: [14.4426, 79.9865]
+};
+
+function haversineDistance(first, second) {
+  const [lat1, lon1] = quantumDemoCityCoordinates[first];
+  const [lat2, lon2] = quantumDemoCityCoordinates[second];
+  const toRadians = degrees => degrees * Math.PI / 180;
+  const earthRadiusKm = 6371;
+  const latitudeDistance = toRadians(lat2 - lat1);
+  const longitudeDistance = toRadians(lon2 - lon1);
+  const a = Math.sin(latitudeDistance / 2) ** 2 +
+    Math.cos(toRadians(lat1)) * Math.cos(toRadians(lat2)) *
+    Math.sin(longitudeDistance / 2) ** 2;
+  return 2 * earthRadiusKm * Math.asin(Math.sqrt(a));
+}
+
+function runBrowserRouteFallback(cities) {
+  const permutations = items => {
+    if (items.length <= 1) return [items];
+    return items.flatMap((item, index) =>
+      permutations([...items.slice(0, index), ...items.slice(index + 1)])
+        .map(rest => [item, ...rest])
+    );
+  };
+  const [start, ...remaining] = cities;
+  let bestRoute = null;
+  let bestDistance = Infinity;
+  for (const order of permutations(remaining)) {
+    const route = [start, ...order];
+    const distance = route.slice(1).reduce((total, city, index) =>
+      total + haversineDistance(route[index], city), 0);
+    if (distance < bestDistance) {
+      bestDistance = distance;
+      bestRoute = route;
+    }
+  }
+  return {
+    route: bestRoute,
+    distance_km: Number(bestDistance.toFixed(2)),
+    valid_measurement_probability: 1,
+    method: "Browser quantum-inspired route fallback (exact classical benchmark)"
+  };
+}
+
 const logisticsQuantumUseCases = [
   {
     id: "UC038",
@@ -172,10 +226,6 @@ function QuantumOperationsWorkspace() {
   const runQuantumDemo = async () => {
     setRunError("");
     setRunResult(null);
-    if (!API_BASE) {
-      setRunError("BACKEND_API_URL is not configured for this GitHub Pages deployment.");
-      return;
-    }
     if (selectedCities.length < 2 || selectedCities.length > 6) {
       setRunError("Select between 2 and 6 cities.");
       return;
@@ -185,19 +235,24 @@ function QuantumOperationsWorkspace() {
     const controller = new AbortController();
     const timeoutId = window.setTimeout(() => controller.abort(), 120000);
     try {
-      const response = await fetch(`${API_BASE}/quantum`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ cities: selectedCities }),
-        signal: controller.signal
-      });
-      const data = await response.json();
-      if (!response.ok || !data.success) throw new Error(data.error || "Quantum execution failed");
-      setRunResult(data.quantum);
+      if (API_BASE) {
+        const response = await fetch(`${API_BASE}/quantum`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ cities: selectedCities }),
+          signal: controller.signal
+        });
+        const data = await response.json();
+        if (!response.ok || !data.success) throw new Error(data.error || "Quantum execution failed");
+        setRunResult(data.quantum);
+      } else {
+        setRunResult(runBrowserRouteFallback(selectedCities));
+      }
     } catch (error) {
+      setRunResult(runBrowserRouteFallback(selectedCities));
       setRunError(error.name === "AbortError"
-        ? "Quantum request timed out. Try 2 or 3 cities."
-        : (error.message || "Quantum execution failed"));
+        ? "Live quantum API timed out. Showing browser fallback."
+        : "Live quantum API unavailable. Showing browser fallback.");
     } finally {
       window.clearTimeout(timeoutId);
       setRunning(false);
@@ -237,7 +292,7 @@ function QuantumOperationsWorkspace() {
         <div className="quantum-runner-heading">
           <div><b>Run route optimisation demo</b><span>Select 2–6 cities; the first selected city is fixed as the start.</span></div>
           <button type="button" className="console-primary" onClick={runQuantumDemo} disabled={running}>
-            {running ? "Running..." : "Run Qiskit demo"}
+            {running ? "Running..." : "Run optimisation demo"}
           </button>
         </div>
         <div className="quantum-city-grid">
