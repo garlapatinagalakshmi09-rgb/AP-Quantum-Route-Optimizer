@@ -166,7 +166,7 @@ function QuantumOperationsWorkspace() {
   const toggleCity = city => {
     setSelectedCities(current => {
       if (current.includes(city)) return current.filter(item => item !== city);
-      if (current.length >= 5) return current;
+      if (current.length >= 6) return current;
       return [...current, city];
     });
   };
@@ -178,24 +178,30 @@ function QuantumOperationsWorkspace() {
       setRunError("BACKEND_API_URL is not configured for this GitHub Pages deployment.");
       return;
     }
-    if (selectedCities.length < 2 || selectedCities.length > 5) {
-      setRunError("Select between 2 and 5 cities.");
+    if (selectedCities.length < 2 || selectedCities.length > 6) {
+      setRunError("Select between 2 and 6 cities.");
       return;
     }
 
     setRunning(true);
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 120000);
     try {
       const response = await fetch(`${API_BASE}/quantum`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ cities: selectedCities })
+        body: JSON.stringify({ cities: selectedCities }),
+        signal: controller.signal
       });
       const data = await response.json();
       if (!response.ok || !data.success) throw new Error(data.error || "Quantum execution failed");
       setRunResult(data.quantum);
     } catch (error) {
-      setRunError(error.message || "Quantum execution failed");
+      setRunError(error.name === "AbortError"
+        ? "Quantum request timed out. Try 2 or 3 cities."
+        : (error.message || "Quantum execution failed"));
     } finally {
+      window.clearTimeout(timeoutId);
       setRunning(false);
     }
   };
@@ -231,7 +237,7 @@ function QuantumOperationsWorkspace() {
 
       <section className="quantum-runner">
         <div className="quantum-runner-heading">
-          <div><b>Run route optimisation demo</b><span>Select 2–5 cities; the first selected city is fixed as the start.</span></div>
+          <div><b>Run route optimisation demo</b><span>Select 2–6 cities; the first selected city is fixed as the start.</span></div>
           <button type="button" className="console-primary" onClick={runQuantumDemo} disabled={running}>
             {running ? "Running..." : "Run Qiskit demo"}
           </button>

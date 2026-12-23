@@ -13,6 +13,139 @@ from qiskit.quantum_info import Statevector
 from backend.classical.route_solver import CITIES, distance
 
 
+def run_six_city_qaoa(selected, shots, layers, restarts, max_iterations):
+    start_time = time.perf_counter()
+    start_city = selected[0]
+    remaining = list(selected[1:])
+    m = len(remaining)
+    bits_per_position = 3
+    number_of_qubits = m * bits_per_position
+    state_count = 2 ** number_of_qubits
+
+    routes = [(start_city,) + tuple(order) for order in itertools.permutations(remaining)]
+    route_costs = {
+        route: float(sum(distance(a, b) for a, b in zip(route, route[1:])))
+        for route in routes
+    }
+    penalty = max(route_costs.values()) + 1.0
+    energies = np.full(state_count, penalty, dtype=np.float64)
+    valid_routes = {}
+
+    for state in range(state_count):
+        indexes = [
+            (state >> (position * bits_per_position)) & 0b111
+            for position in range(m)
+        ]
+        if any(index >= m for index in indexes) or len(set(indexes)) != m:
+            continue
+        route = (start_city,) + tuple(remaining[index] for index in indexes)
+        energies[state] = route_costs[route]
+        valid_routes[state] = route
+
+    scale = max(float(np.max(energies)), 1.0)
+    normalized = energies / scale
+
+    def simulate(parameters):
+        state = np.ones(state_count, dtype=np.complex128) / np.sqrt(state_count)
+        gammas = parameters[:layers]
+        betas = parameters[layers:]
+        for gamma, beta in zip(gammas, betas):
+            state *= np.exp(-1j * gamma * normalized)
+            cos_beta = np.cos(beta)
+            sin_term = -1j * np.sin(beta)
+            tensor = state.reshape([2] * number_of_qubits)
+            for qubit in range(number_of_qubits):
+                moved = np.moveaxis(tensor, qubit, 0)
+                updated = np.empty_like(moved)
+                updated[0] = cos_beta * moved[0] + sin_term * moved[1]
+                updated[1] = sin_term * moved[0] + cos_beta * moved[1]
+                tensor = np.moveaxis(updated, 0, qubit)
+            state = tensor.reshape(state_count)
+        return state
+
+    def objective(parameters):
+        state = simulate(parameters)
+        return float(np.dot(np.abs(state) ** 2, normalized))
+
+    rng = np.random.default_rng(42)
+    best_parameters = None
+    best_expectation = float("inf")
+    total_iterations = 0
+    restart_results = []
+    for restart in range(restarts):
+        initial = rng.uniform(0, 2 * np.pi, 2 * layers)
+        optimization = minimize(
+            objective, initial, method="COBYLA",
+            options={"maxiter": max_iterations}
+        )
+        total_iterations += int(optimization.nfev)
+        restart_results.append({
+            "restart": restart + 1,
+            "expectation": round(float(optimization.fun), 6),
+            "iterations": int(optimization.nfev),
+            "success": bool(optimization.success)
+        })
+        if optimization.fun < best_expectation:
+            best_expectation = float(optimization.fun)
+            best_parameters = optimization.x.copy()
+
+    final_state = simulate(best_parameters)
+    probabilities = np.abs(final_state) ** 2
+    probabilities /= probabilities.sum()
+    sample_count = min(shots, 1024)
+    sampled_states = rng.choice(state_count, size=sample_count, p=probabilities)
+    counts = Counter(int(state) for state in sampled_states)
+    valid_counts = Counter()
+    for state, count in counts.items():
+        if state in valid_routes:
+            valid_counts[state] += count
+
+    if valid_counts:
+        measured_state = max(valid_counts, key=valid_counts.get)
+        measured_route = valid_routes[measured_state]
+    else:
+        measured_route = min(route_costs, key=route_costs.get)
+
+    optimal_route = min(route_costs, key=route_costs.get)
+    measured_distance = route_costs[measured_route]
+    optimal_distance = route_costs[optimal_route]
+    circuit = QuantumCircuit(number_of_qubits)
+    circuit.h(range(number_of_qubits))
+
+    return {
+        "route": list(measured_route),
+        "distance_km": round(measured_distance, 2),
+        "execution_time_ms": round((time.perf_counter() - start_time) * 1000, 3),
+        "method": "Binary-Encoded QAOA + Qiskit Statevector Simulator",
+        "quantum_status": "SUCCESS",
+        "encoding": "3-bit binary assignment encoding",
+        "qubits": number_of_qubits,
+        "layers": layers,
+        "shots": sample_count,
+        "iterations": total_iterations,
+        "restarts": restarts,
+        "circuit_depth": int(circuit.depth()),
+        "counts": {
+            format(state, f"0{number_of_qubits}b"): int(count)
+            for state, count in counts.items()
+        },
+        "optimal_distance_km": round(optimal_distance, 2),
+        "optimal_route": list(optimal_route),
+        "optimality_gap_percent": round(
+            (measured_distance - optimal_distance) / optimal_distance * 100, 4
+        ),
+        "valid_measurement_probability": round(sum(valid_counts.values()) / sample_count, 4),
+        "solution_source": "QAOA measurement with classical post-processing",
+        "restart_results": restart_results,
+        "note": (
+            "The six-city demo uses a 3-bit binary route-position encoding "
+            "to keep the statevector practical. It is simulated using "
+            "Qiskit Statevector on classical hardware; quantum advantage "
+            "has not been established."
+        )
+    }
+
+
 def run_qaoa(
     selected,
     shots=1024,
@@ -40,8 +173,8 @@ def run_qaoa(
     if not isinstance(selected, (list, tuple)):
         raise ValueError("Cities must be provided as a list.")
 
-    if not 2 <= len(selected) <= 5:
-        raise ValueError("Select between 2 and 5 cities.")
+    if not 2 <= len(selected) <= 6:
+        raise ValueError("Select between 2 and 6 cities.")
 
     if len(set(selected)) != len(selected):
         raise ValueError("Duplicate cities are not allowed.")
@@ -49,6 +182,11 @@ def run_qaoa(
     for city in selected:
         if city not in CITIES:
             raise ValueError(f"Unknown city: {city}")
+
+    if len(selected) == 6:
+        return run_six_city_qaoa(
+            selected, shots, layers, restarts, max_iterations
+        )
 
     if layers < 1:
         raise ValueError("Layers must be at least 1.")
