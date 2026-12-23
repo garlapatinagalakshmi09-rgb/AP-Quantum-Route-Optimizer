@@ -42,9 +42,7 @@ const configuredApiUrl = import.meta.env.VITE_API_URL?.trim();
 const API_BASE = configuredApiUrl ||
   (window.location.hostname.endsWith("github.io")
     ? "https://ap-quantum-route-optimizer-org8.vercel.app/api"
-    : (["localhost", "127.0.0.1"].includes(window.location.hostname)
-      ? "http://127.0.0.1:5000/api"
-      : "/api"));
+    : "/api");
 
 const quantumDemoCities = [
   "Vijayawada", "Guntur", "Amaravati", "Tenali", "Machilipatnam",
@@ -54,58 +52,58 @@ const quantumDemoCities = [
 const logisticsQuantumUseCases = [
   {
     id: "UC038",
-    title: "Last-mile delivery and vehicle routing",
+    title: "UC038 — Last-mile delivery",
     problem: "Routing fleets across dynamic demand, traffic and time windows is combinatorially hard and costly when done sub-optimally.",
-    approach: "Quantum and quantum-inspired solvers tackle vehicle-routing and travelling-salesperson variants at practical scale, often hybridised with classical methods.",
+    approach: "Quantum and quantum-inspired solvers evaluate route combinations together. QAOA and hybrid methods can be used to find a practical best route.",
     impact: "Lower fuel, time and emissions for delivery and field-service fleets.",
     applies: "E-commerce; postal/courier; field services; municipal collection."
   },
   {
     id: "UC039",
-    title: "Port and container-terminal optimisation",
+    title: "UC039 — Port optimisation",
     problem: "Berth allocation, yard stacking and crane scheduling are interlocking optimisation problems affecting throughput.",
-    approach: "Quantum optimisation coordinates berth, yard and equipment scheduling to raise terminal throughput and cut dwell time.",
-    impact: "Higher capacity and competitiveness for AP ports including Visakhapatnam, Krishnapatnam, Gangavaram and Machilipatnam.",
+    approach: "Quantum optimisation coordinates berth, crane and yard schedules. This can reduce waiting time and improve port throughput.",
+    impact: "Higher capacity and competitiveness for Andhra Pradesh ports including Visakhapatnam, Krishnapatnam, Gangavaram and Machilipatnam.",
     applies: "Ports; maritime board; export logistics."
   },
   {
     id: "UC040",
-    title: "Warehouse slotting and inventory optimisation",
+    title: "UC040 — Warehouse optimisation",
     problem: "Placing inventory and planning picking paths to minimise handling is a large combinatorial challenge.",
-    approach: "Quantum optimisation determines slotting and picking sequences while quantum AI / ML forecasts demand to position stock.",
-    impact: "Faster fulfilment and lower warehousing cost.",
+    approach: "Quantum optimisation determines slotting and picking sequences; quantum-inspired demand forecasting can help place stock.",
+    impact: "Faster fulfilment and lower warehouse operating cost.",
     applies: "Retail & e-commerce DCs; 3PLs; manufacturing stores."
   },
   {
     id: "UC041",
-    title: "Air-cargo container loading and balancing",
+    title: "UC041 — Air cargo",
     problem: "Loading unit-load devices to maximise payload while keeping centre of gravity optimal is hard, safety-critical and traditionally manual.",
-    approach: "Quantum annealing and hybrid solvers optimise selection and placement to improve gross/net load factors and balance.",
-    impact: "Modelled fuel savings of thousands of tonnes over long-haul programmes and faster load planning.",
+    approach: "Quantum annealing and hybrid solvers optimise container selection and placement to improve load factors and balance.",
+    impact: "Potential fuel savings and faster, more consistent load planning.",
     applies: "Airports; cargo airlines; freight forwarders."
   },
   {
     id: "UC042",
-    title: "Rail freight scheduling and rake optimisation",
+    title: "UC042 — Rail freight",
     problem: "Scheduling freight rakes, paths and yard movements across a congested network is a vast scheduling problem.",
-    approach: "Quantum optimisation improves rake allocation, pathing and yard sequencing under capacity constraints.",
+    approach: "Quantum optimisation improves rake allocation, path selection and yard sequencing under network capacity constraints.",
     impact: "Higher freight throughput and reduced detention/idle time.",
     applies: "Railways; mineral & industrial freight; ports hinterland."
   },
   {
     id: "UC043",
-    title: "Multimodal freight-corridor planning",
+    title: "UC043 — Multimodal planning",
     problem: "Coordinating road, rail, port and air flows for industrial corridors requires joint optimisation across modes.",
-    approach: "Hybrid quantum optimisation plus quantum AI / ML demand forecasting plan capacity and routing across modes.",
-    impact: "Lower logistics cost as a share of GDP and stronger industrial competitiveness for AP corridors.",
+    approach: "Hybrid quantum optimisation and quantum-inspired demand forecasting plan capacity and routes across road, rail and port modes.",
+    impact: "Lower logistics cost and stronger industrial corridor competitiveness.",
     applies: "Industrial corridors; infrastructure planning; exporters."
   },
   {
     id: "UC044",
-    title: "Supply-chain network design and resilience",
+    title: "UC044 — Supply-chain resilience",
     problem: "Designing resilient supply networks under disruption such as pandemics, geopolitics and climate is a complex multi-objective problem.",
-    approach: "Quantum optimisation evaluates facility placement, sourcing and inventory buffers for cost-resilience trade-offs.",
-    impact: "More robust supply chains that withstand shocks while controlling cost.",
+    approach: "Quantum optimisation evaluates facility locations, sourcing options and inventory buffers for cost-resilience trade-offs.",
+    impact: "More robust supply chains that continue operating during floods, conflict or other disruptions.",
     applies: "Manufacturing; FMCG; pharma; strategic stockpiles."
   }
 ];
@@ -212,7 +210,7 @@ function QuantumOperationsWorkspace() {
         <div>
           <p className="console-breadcrumb">AP Logistics / Quantum operations</p>
           <h1>Quantum operations</h1>
-          <p>Planning and optimisation use cases for Andhra Pradesh logistics. Demonstrations use classical or quantum-inspired workflows unless a quantum backend is explicitly connected.</p>
+          <p>Planning and optimisation use cases for Andhra Pradesh logistics. Route demonstrations use Qiskit QAOA simulation with NumPy and SciPy parameter optimisation.</p>
         </div>
         <span className="quantum-demo-badge">Research / planning</span>
       </section>
@@ -225,13 +223,13 @@ function QuantumOperationsWorkspace() {
 
       <section className="quantum-framework-panel" aria-label="Quantum framework stack">
         <div>
-          <b>Python quantum stack</b>
-          <span>Python · Qiskit {frameworkStatus?.version || ""} · NumPy · SciPy</span>
+          <b>Quantum optimisation frameworks</b>
+          <span>Python · Qiskit {frameworkStatus?.version || ""} · NumPy · SciPy · Flask API</span>
         </div>
         <div className="quantum-framework-items">
-          <span>Quantum circuit: Qiskit</span>
-          <span>State simulation: Qiskit Statevector</span>
-          <span>Parameter optimisation: SciPy</span>
+          <span>Algorithm: QAOA</span>
+          <span>Circuit &amp; state simulation: Qiskit Statevector</span>
+          <span>Parameter optimisation: SciPy COBYLA</span>
         </div>
       </section>
 
@@ -534,6 +532,12 @@ function PublicUtility({ openPublicView }) {
 }
 
 function PublicHeader({ openPublicView }) {
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const navigateFromMenu = view => {
+    setMobileMenuOpen(false);
+    openPublicView(view);
+  };
+
   return (
     <header className="public-header">
       <div className="public-container public-header-inner">
@@ -541,15 +545,17 @@ function PublicHeader({ openPublicView }) {
           <span className="public-emblem ap-emblem">APL</span>
           <span><b>AP Logistics</b><small>Freight, fleet and route services</small></span>
         </button>
-        <button type="button" className="public-menu" aria-label="Open navigation"><Menu /></button>
-        <nav className="public-nav" aria-label="Main navigation">
-          <button type="button" className="active" onClick={() => openPublicView("home")}>Home</button>
-          <button type="button" onClick={() => openPublicView("services")}>Services</button>
-          <button type="button" onClick={() => openPublicView("about")}>About</button>
-          <button type="button" onClick={() => openPublicView("network")}>Network</button>
-          <button type="button" onClick={() => openPublicView("quantum")}>Quantum operations</button>
-          <button type="button" onClick={() => openPublicView("notifications")}>Notifications</button>
-          <button type="button" className="nav-signin" onClick={() => openPublicView("signin")}>Sign in</button>
+        <button type="button" className="public-menu" aria-label={mobileMenuOpen ? "Close navigation" : "Open navigation"} aria-expanded={mobileMenuOpen} onClick={() => setMobileMenuOpen(open => !open)}>
+          {mobileMenuOpen ? <X /> : <Menu />}
+        </button>
+        <nav className={`public-nav${mobileMenuOpen ? " open" : ""}`} aria-label="Main navigation">
+          <button type="button" className="active" onClick={() => navigateFromMenu("home")}>Home</button>
+          <button type="button" onClick={() => navigateFromMenu("services")}>Services</button>
+          <button type="button" onClick={() => navigateFromMenu("about")}>About</button>
+          <button type="button" onClick={() => navigateFromMenu("network")}>Network</button>
+          <button type="button" onClick={() => navigateFromMenu("quantum")}>Quantum operations</button>
+          <button type="button" onClick={() => navigateFromMenu("notifications")}>Notifications</button>
+          <button type="button" className="nav-signin" onClick={() => navigateFromMenu("signin")}>Sign in</button>
         </nav>
       </div>
     </header>
@@ -565,6 +571,66 @@ function PublicFooter() {
         <nav><a href="#top">Privacy</a><a href="#top">Accessibility</a><a href="#top">Terms</a></nav>
       </div>
     </footer>
+  );
+}
+
+function QuantumUseCaseCatalogue() {
+  const [expandedUseCase, setExpandedUseCase] = useState(logisticsQuantumUseCases[0].id);
+
+  return (
+    <>
+      <section className="quantum-context-grid" aria-label="Quantum optimisation overview">
+        <article>
+          <span>1. Problem</span>
+          <h2>Complex logistics decisions</h2>
+          <p>Checking every delivery route, port schedule or warehouse movement can take too long on a normal computer because the number of combinations grows rapidly.</p>
+        </article>
+        <article>
+          <span>2. Quantum solution</span>
+          <h2>Explore combinations faster</h2>
+          <p>Quantum and quantum-inspired solvers can evaluate many route and schedule combinations. This project includes QAOA-based and hybrid approaches.</p>
+        </article>
+        <article>
+          <span>3. Relevance to Andhra Pradesh</span>
+          <h2>Major ports and corridors</h2>
+          <p>Andhra Pradesh has major logistics assets including Visakhapatnam, Krishnapatnam, Gangavaram and Machilipatnam ports and industrial corridors.</p>
+        </article>
+        <article>
+          <span>4. Intended result</span>
+          <h2>Faster, efficient delivery</h2>
+          <p>Potential benefits include lower fuel use, shorter travel and scheduling time, and faster, more reliable deliveries.</p>
+        </article>
+      </section>
+      <section className="quantum-usecase-list" aria-label="Logistics and transport quantum use cases">
+        {logisticsQuantumUseCases.map(useCase => {
+          const expanded = expandedUseCase === useCase.id;
+          return (
+            <article className="quantum-usecase-card" key={useCase.id}>
+              <div className="quantum-usecase-heading">
+                <button
+                  type="button"
+                  className="quantum-usecase-toggle"
+                  aria-expanded={expanded}
+                  onClick={() => setExpandedUseCase(expanded ? "" : useCase.id)}
+                >
+                  <span>{useCase.id}</span>
+                  <b>{useCase.title.replace(`${useCase.id} — `, "")}</b>
+                  <ChevronRight className={expanded ? "expanded" : ""} size={18} />
+                </button>
+              </div>
+              {expanded && (
+                <dl>
+                  <div><dt>Use case &amp; problem</dt><dd>{useCase.problem}</dd></div>
+                  <div><dt>Quantum approach &amp; how it helps</dt><dd>{useCase.approach}</dd></div>
+                  <div><dt>Expected impact &amp; applicability</dt><dd>{useCase.impact}</dd></div>
+                  <div><dt>Applies to</dt><dd>{useCase.applies}</dd></div>
+                </dl>
+              )}
+            </article>
+          );
+        })}
+      </section>
+    </>
   );
 }
 
@@ -855,22 +921,7 @@ export default function App() {
                 ))}
                 {publicView === "network" && <ApNetworkMap />}
                 {publicView === "quantum" && (
-                  <section className="quantum-usecase-list" aria-label="Logistics and transport quantum use cases">
-                    {logisticsQuantumUseCases.map(useCase => (
-                      <article className="quantum-usecase-card" key={useCase.id}>
-                        <div className="quantum-usecase-heading">
-                          <span>{useCase.id}</span>
-                          <h2>{useCase.title}</h2>
-                        </div>
-                        <dl>
-                          <div><dt>Use case &amp; problem</dt><dd>{useCase.problem}</dd></div>
-                          <div><dt>Quantum approach &amp; how it helps</dt><dd>{useCase.approach}</dd></div>
-                          <div><dt>Expected impact &amp; applicability</dt><dd>{useCase.impact}</dd></div>
-                          <div><dt>Applies to</dt><dd>{useCase.applies}</dd></div>
-                        </dl>
-                      </article>
-                    ))}
-                  </section>
+                  <QuantumUseCaseCatalogue />
                 )}
                 <div className="public-detail-actions">
                   <button type="button" onClick={() => openPublicView("home")}>Return to home</button>

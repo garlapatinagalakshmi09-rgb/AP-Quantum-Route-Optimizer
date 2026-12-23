@@ -723,6 +723,41 @@ td b { color: #34364b; }
   gap: 18px;
 }
 
+.quantum-context-grid {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 4px;
+}
+
+.public-detail-content .quantum-context-grid article {
+  min-height: 0;
+  padding: 18px;
+  border: 1px solid #cfd9e3;
+  border-top: 3px solid #174f7a;
+  background: #edf4f8;
+}
+
+.quantum-context-grid article > span {
+  color: #174f7a;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .55px;
+  text-transform: uppercase;
+}
+
+.public-detail-content .quantum-context-grid h2 {
+  margin: 8px 0 7px;
+  font-size: 15px;
+}
+
+.public-detail-content .quantum-context-grid p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.55;
+}
+
 .public-detail-content .quantum-usecase-card {
   min-height: 0;
   padding: 0;
@@ -733,21 +768,41 @@ td b { color: #34364b; }
 }
 
 .quantum-usecase-heading {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  align-items: center;
-  gap: 12px;
-  padding: 18px 20px;
   background: #f2f6f9;
 }
 
-.quantum-usecase-heading span {
+.quantum-usecase-toggle {
+  width: 100%;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 20px;
+  color: #17324d;
+  border: 0;
+  background: transparent;
+  text-align: left;
+}
+
+.quantum-usecase-toggle > span {
   padding: 5px 7px;
   color: #fff;
   background: #174f7a;
   font-size: 10px;
   font-weight: 800;
   letter-spacing: .5px;
+}
+
+.quantum-usecase-toggle b {
+  font: 800 17px/1.25 "Manrope";
+}
+
+.quantum-usecase-toggle svg {
+  transition: transform .18s ease;
+}
+
+.quantum-usecase-toggle svg.expanded {
+  transform: rotate(90deg);
 }
 
 .public-detail-content .quantum-usecase-heading h2 {
@@ -818,6 +873,8 @@ td b { color: #34364b; }
   .public-detail-content .public-container { grid-template-columns: 1fr; }
   .public-detail-hero h1 { font-size: 31px; }
   .public-detail-actions { grid-column: 1; flex-direction: column; }
+  .quantum-context-grid { grid-template-columns: 1fr; }
+  .quantum-usecase-list { grid-template-columns: 1fr; }
   .quantum-usecase-list { grid-column: 1; grid-template-columns: 1fr; }
   .ap-network-map-heading { align-items: flex-start; flex-direction: column; }
   .network-map-controls { width: 100%; align-items: stretch; flex-direction: column; }
@@ -1135,10 +1192,32 @@ td b { color: #34364b; }
 @media (max-width: 760px) {
   .public-container { padding-inline: 18px; }
   .public-utility { display: none; }
+  .public-header { position: relative; z-index: 50; }
   .public-header-inner { height: 68px; }
   .public-menu { display: grid; width: 38px; height: 38px; margin-left: auto; place-items: center; color: #17324d; border: 1px solid #dce3eb; background: #fff; }
   .public-menu svg { width: 19px; }
   .public-nav { display: none; }
+  .public-nav.open {
+    position: absolute;
+    top: 68px;
+    right: 18px;
+    left: 18px;
+    display: grid;
+    gap: 0;
+    overflow: hidden;
+    border: 1px solid #dce3eb;
+    background: #fff;
+    box-shadow: 0 16px 35px rgba(23,50,77,.18);
+  }
+  .public-nav.open button {
+    width: 100%;
+    min-height: 46px;
+    padding: 0 16px;
+    border: 0;
+    border-bottom: 1px solid #edf1f5;
+    text-align: left;
+  }
+  .public-nav.open button:last-child { border-bottom: 0; }
   .public-brand b { font-size: 16px; }
   .public-emblem { width: 40px; height: 40px; }
   .breadcrumb { height: 40px; }
