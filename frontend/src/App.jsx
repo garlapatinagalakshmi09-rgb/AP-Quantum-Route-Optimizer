@@ -38,7 +38,11 @@ const roles = [
   { id: "Customer", label: "Customer", detail: "Track shipments", color: "#4e87cf" }
 ];
 
-const API_BASE = import.meta.env.VITE_API_URL || "http://127.0.0.1:5000/api";
+const configuredApiUrl = import.meta.env.VITE_API_URL?.trim();
+const API_BASE = configuredApiUrl ||
+  (window.location.hostname.endsWith("github.io")
+    ? ""
+    : "http://127.0.0.1:5000/api");
 
 const quantumDemoCities = [
   "Vijayawada", "Guntur", "Amaravati", "Tenali", "Machilipatnam",
@@ -147,6 +151,10 @@ function QuantumOperationsWorkspace() {
   const useCase = logisticsQuantumUseCases.find(item => item.id === selectedUseCase) || logisticsQuantumUseCases[0];
 
   useEffect(() => {
+    if (!API_BASE) {
+      setFrameworkStatus(null);
+      return;
+    }
     fetch(`${API_BASE}/health`)
       .then(response => response.ok ? response.json() : Promise.reject(new Error("API health check failed")))
       .then(data => setFrameworkStatus(data.quantum_engine))
@@ -164,6 +172,10 @@ function QuantumOperationsWorkspace() {
   const runQuantumDemo = async () => {
     setRunError("");
     setRunResult(null);
+    if (!API_BASE) {
+      setRunError("BACKEND_API_URL is not configured for this GitHub Pages deployment.");
+      return;
+    }
     if (selectedCities.length < 2 || selectedCities.length > 5) {
       setRunError("Select between 2 and 5 cities.");
       return;
