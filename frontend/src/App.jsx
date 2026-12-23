@@ -38,6 +38,65 @@ const roles = [
   { id: "Customer", label: "Customer", detail: "Track shipments", color: "#4e87cf" }
 ];
 
+const logisticsQuantumUseCases = [
+  {
+    id: "UC038",
+    title: "Last-mile delivery and vehicle routing",
+    problem: "Routing fleets across dynamic demand, traffic and time windows is combinatorially hard and costly when done sub-optimally.",
+    approach: "Quantum and quantum-inspired solvers tackle vehicle-routing and travelling-salesperson variants at practical scale, often hybridised with classical methods.",
+    impact: "Lower fuel, time and emissions for delivery and field-service fleets.",
+    applies: "E-commerce; postal/courier; field services; municipal collection."
+  },
+  {
+    id: "UC039",
+    title: "Port and container-terminal optimisation",
+    problem: "Berth allocation, yard stacking and crane scheduling are interlocking optimisation problems affecting throughput.",
+    approach: "Quantum optimisation coordinates berth, yard and equipment scheduling to raise terminal throughput and cut dwell time.",
+    impact: "Higher capacity and competitiveness for AP ports including Visakhapatnam, Krishnapatnam, Gangavaram and Machilipatnam.",
+    applies: "Ports; maritime board; export logistics."
+  },
+  {
+    id: "UC040",
+    title: "Warehouse slotting and inventory optimisation",
+    problem: "Placing inventory and planning picking paths to minimise handling is a large combinatorial challenge.",
+    approach: "Quantum optimisation determines slotting and picking sequences while quantum AI / ML forecasts demand to position stock.",
+    impact: "Faster fulfilment and lower warehousing cost.",
+    applies: "Retail & e-commerce DCs; 3PLs; manufacturing stores."
+  },
+  {
+    id: "UC041",
+    title: "Air-cargo container loading and balancing",
+    problem: "Loading unit-load devices to maximise payload while keeping centre of gravity optimal is hard, safety-critical and traditionally manual.",
+    approach: "Quantum annealing and hybrid solvers optimise selection and placement to improve gross/net load factors and balance.",
+    impact: "Modelled fuel savings of thousands of tonnes over long-haul programmes and faster load planning.",
+    applies: "Airports; cargo airlines; freight forwarders."
+  },
+  {
+    id: "UC042",
+    title: "Rail freight scheduling and rake optimisation",
+    problem: "Scheduling freight rakes, paths and yard movements across a congested network is a vast scheduling problem.",
+    approach: "Quantum optimisation improves rake allocation, pathing and yard sequencing under capacity constraints.",
+    impact: "Higher freight throughput and reduced detention/idle time.",
+    applies: "Railways; mineral & industrial freight; ports hinterland."
+  },
+  {
+    id: "UC043",
+    title: "Multimodal freight-corridor planning",
+    problem: "Coordinating road, rail, port and air flows for industrial corridors requires joint optimisation across modes.",
+    approach: "Hybrid quantum optimisation plus quantum AI / ML demand forecasting plan capacity and routing across modes.",
+    impact: "Lower logistics cost as a share of GDP and stronger industrial competitiveness for AP corridors.",
+    applies: "Industrial corridors; infrastructure planning; exporters."
+  },
+  {
+    id: "UC044",
+    title: "Supply-chain network design and resilience",
+    problem: "Designing resilient supply networks under disruption such as pandemics, geopolitics and climate is a complex multi-objective problem.",
+    approach: "Quantum optimisation evaluates facility placement, sourcing and inventory buffers for cost-resilience trade-offs.",
+    impact: "More robust supply chains that withstand shocks while controlling cost.",
+    applies: "Manufacturing; FMCG; pharma; strategic stockpiles."
+  }
+];
+
 const shipments = [
   { id: "QT-24891", customer: "Lakshmi Stores", route: "Vijayawada → Guntur", status: "In transit", eta: "42 min", progress: 68, driver: "Ravi Kumar" },
   { id: "QT-24887", customer: "GreenLeaf Foods", route: "Guntur → Amaravati", status: "Delayed", eta: "1 hr 18 min", progress: 41, driver: "Anita R." },
@@ -55,21 +114,88 @@ const mapStops = [
 const navByRole = {
   Admin: [
     ["Overview", LayoutDashboard], ["Shipments", Package], ["Fleet", Truck],
-    ["Users", Users], ["Analytics", Activity], ["Settings", Settings]
+    ["Users", Users], ["Analytics", Activity], ["Quantum operations", Activity], ["Settings", Settings]
   ],
   Operations: [
     ["Overview", LayoutDashboard], ["Shipments", Package], ["Fleet", Truck],
-    ["Live map", MapPinned], ["Drivers", Users], ["Notifications", Bell]
+    ["Live map", MapPinned], ["Quantum operations", Activity], ["Drivers", Users], ["Notifications", Bell]
   ],
   Driver: [
     ["Overview", LayoutDashboard], ["My trips", Route], ["Live map", MapPinned], ["Shipments", Package],
-    ["Notifications", Bell]
+    ["Quantum operations", Activity], ["Notifications", Bell]
   ],
   Customer: [
     ["Overview", LayoutDashboard], ["Track shipment", Package], ["My orders", Truck],
-    ["Notifications", Bell]
+    ["Quantum operations", Activity], ["Notifications", Bell]
   ]
 };
+
+function QuantumOperationsWorkspace() {
+  const [selectedUseCase, setSelectedUseCase] = useState(logisticsQuantumUseCases[0].id);
+  const useCase = logisticsQuantumUseCases.find(item => item.id === selectedUseCase) || logisticsQuantumUseCases[0];
+
+  return (
+    <div className="quantum-console">
+      <section className="console-heading quantum-console-heading">
+        <div>
+          <p className="console-breadcrumb">AP Logistics / Quantum operations</p>
+          <h1>Quantum operations</h1>
+          <p>Planning and optimisation use cases for Andhra Pradesh logistics. Demonstrations use classical or quantum-inspired workflows unless a quantum backend is explicitly connected.</p>
+        </div>
+        <span className="quantum-demo-badge">Research / planning</span>
+      </section>
+
+      <section className="quantum-use-summary">
+        <article><span>Use-case catalogue</span><b>{logisticsQuantumUseCases.length}</b><small>UC038–UC044</small></article>
+        <article><span>Priority domain</span><b>Logistics</b><small>Routing, scheduling and network design</small></article>
+        <article><span>Execution status</span><b>Planning</b><small>No live quantum advantage established</small></article>
+      </section>
+
+      <section className="quantum-workflow">
+        <div><span>1</span><b>Identify problem</b><p>Select a logistics decision and its constraints.</p></div>
+        <ChevronRight />
+        <div><span>2</span><b>Prepare model</b><p>Represent routes or schedules as an optimisation model.</p></div>
+        <ChevronRight />
+        <div><span>3</span><b>Compare solvers</b><p>Run a classical baseline and quantum-inspired or quantum backend.</p></div>
+        <ChevronRight />
+        <div><span>4</span><b>Validate & apply</b><p>Check feasibility, safety and operational suitability.</p></div>
+      </section>
+
+      <section className="quantum-console-layout">
+        <aside className="quantum-usecase-menu" aria-label="Quantum use cases">
+          {logisticsQuantumUseCases.map(item => (
+            <button
+              type="button"
+              key={item.id}
+              className={selectedUseCase === item.id ? "active" : ""}
+              onClick={() => setSelectedUseCase(item.id)}
+            >
+              <span>{item.id}</span>
+              <b>{item.title}</b>
+            </button>
+          ))}
+        </aside>
+
+        <article className="quantum-selected-usecase">
+          <div className="quantum-selected-heading">
+            <div><span>{useCase.id}</span><h2>{useCase.title}</h2></div>
+            <small>Catalogue use case</small>
+          </div>
+          <dl>
+            <div><dt>Use case &amp; problem</dt><dd>{useCase.problem}</dd></div>
+            <div><dt>Quantum approach &amp; how it helps</dt><dd>{useCase.approach}</dd></div>
+            <div><dt>Expected impact &amp; applicability</dt><dd>{useCase.impact}</dd></div>
+            <div><dt>Applies to</dt><dd>{useCase.applies}</dd></div>
+          </dl>
+          <div className="quantum-operational-note">
+            <b>How this is used in AP Logistics</b>
+            <p>Use the problem description to scope a pilot, prepare operational data and constraints, establish a classical baseline, and only then compare an approved quantum or quantum-inspired solver.</p>
+          </div>
+        </article>
+      </section>
+    </div>
+  );
+}
 
 function RoleOverview({ role, setActiveNav }) {
   const roleContent = {
@@ -311,6 +437,7 @@ function PublicHeader({ openPublicView }) {
           <button type="button" onClick={() => openPublicView("services")}>Services</button>
           <button type="button" onClick={() => openPublicView("about")}>About</button>
           <button type="button" onClick={() => openPublicView("network")}>Network</button>
+          <button type="button" onClick={() => openPublicView("quantum")}>Quantum operations</button>
           <button type="button" onClick={() => openPublicView("notifications")}>Notifications</button>
           <button type="button" className="nav-signin" onClick={() => openPublicView("signin")}>Sign in</button>
         </nav>
@@ -582,6 +709,12 @@ export default function App() {
             ["Service update", "Route planning records are updated through the demonstration operations console."],
             ["Portal notice", "Authentication and live operational records require a production backend."]
           ]
+        },
+        quantum: {
+          eyebrow: "Quantum operations",
+          title: "Logistics & Transport use cases",
+          intro: "Routing, scheduling, loading and network design are priority optimisation areas for Andhra Pradesh logistics. The catalogue below describes the intended quantum and quantum-inspired approach and applicability.",
+          sections: []
         }
       };
       const content = publicPageContent[publicView];
@@ -611,6 +744,24 @@ export default function App() {
                   </article>
                 ))}
                 {publicView === "network" && <ApNetworkMap />}
+                {publicView === "quantum" && (
+                  <section className="quantum-usecase-list" aria-label="Logistics and transport quantum use cases">
+                    {logisticsQuantumUseCases.map(useCase => (
+                      <article className="quantum-usecase-card" key={useCase.id}>
+                        <div className="quantum-usecase-heading">
+                          <span>{useCase.id}</span>
+                          <h2>{useCase.title}</h2>
+                        </div>
+                        <dl>
+                          <div><dt>Use case &amp; problem</dt><dd>{useCase.problem}</dd></div>
+                          <div><dt>Quantum approach &amp; how it helps</dt><dd>{useCase.approach}</dd></div>
+                          <div><dt>Expected impact &amp; applicability</dt><dd>{useCase.impact}</dd></div>
+                          <div><dt>Applies to</dt><dd>{useCase.applies}</dd></div>
+                        </dl>
+                      </article>
+                    ))}
+                  </section>
+                )}
                 <div className="public-detail-actions">
                   <button type="button" onClick={() => openPublicView("home")}>Return to home</button>
                   {publicView !== "notifications" && <button type="button" className="secondary" onClick={() => openPublicView("signin")}>Go to sign in</button>}
@@ -794,14 +945,13 @@ export default function App() {
         <section className="quantum-research" id="quantum-research">
           <div className="public-container quantum-research-inner">
             <div>
-              <p className="public-section-label">Innovation research</p>
-              <h2>Quantum-inspired route research</h2>
+              <p className="public-section-label">Quantum operations</p>
+              <h2>Logistics &amp; Transport use cases</h2>
             </div>
-            <p>
-              This platform investigates QAOA and classical routing approaches.
-              Current demonstrations run on classical hardware and do not establish
-              quantum advantage.
-            </p>
+            <div>
+              <p>Explore seven optimisation use cases for routing, ports, warehousing, air cargo, rail, multimodal corridors and supply-chain resilience.</p>
+              <button type="button" className="quantum-view-link" onClick={() => openPublicView("quantum")}>View all use cases <ChevronRight size={15} /></button>
+            </div>
           </div>
         </section>
 
@@ -887,7 +1037,9 @@ export default function App() {
         </header>
 
         <div className={session.role === "Customer" ? "page console-page customer-console" : "page console-page"}>
-          {session.role === "Customer" ? (
+          {activeNav === "Quantum operations" ? (
+            <QuantumOperationsWorkspace />
+          ) : session.role === "Customer" ? (
             <CustomerWorkspace activeNav={activeNav} setActiveNav={setActiveNav} />
           ) : activeNav === "Users" ? (
             <>
