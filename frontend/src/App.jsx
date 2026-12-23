@@ -50,7 +50,14 @@ const quantumDemoCities = [
   "Kurnool", "Kadapa", "Anantapur", "Rajahmundry", "Kakinada",
   "Srikakulam", "Vizianagaram", "Tiruvuru", "Nandyal", "Chittoor",
   "Hyderabad", "Warangal", "Karimnagar", "Nizamabad", "Khammam",
-  "Nalgonda", "Mahbubnagar", "Sangareddy", "Adilabad", "Siddipet"
+  "Nalgonda", "Mahbubnagar", "Sangareddy", "Adilabad", "Siddipet",
+  "Anakapalli", "Rayachoti", "Paderu", "Bapatla", "Amalapuram",
+  "Narasaraopet", "Puttaparthi", "Parvathipuram", "Bhimavaram",
+  "Hanamkonda", "Jagtial", "Jangaon", "Bhupalpally", "Gadwal",
+  "Kamareddy", "Kothagudem", "Mancherial", "Medak", "Shamirpet",
+  "Mulugu", "Nagarkurnool", "Narayanpet", "Nirmal", "Peddapalli",
+  "Sircilla", "Shamshabad", "Suryapet", "Vikarabad", "Wanaparthy",
+  "Yadadri"
 ];
 
 const quantumDemoCityCoordinates = {
@@ -83,7 +90,37 @@ const quantumDemoCityCoordinates = {
   Mahbubnagar: [16.7488, 77.9850],
   Sangareddy: [17.6193, 78.0820],
   Adilabad: [19.6641, 78.5320],
-  Siddipet: [18.1048, 78.8521]
+  Siddipet: [18.1048, 78.8521],
+  Anakapalli: [17.6913, 83.0039],
+  Rayachoti: [14.0500, 78.7500],
+  Paderu: [18.0833, 82.6667],
+  Bapatla: [15.9048, 80.4673],
+  Amalapuram: [16.5787, 82.0062],
+  Narasaraopet: [16.2350, 80.0499],
+  Puttaparthi: [14.1646, 77.8117],
+  Parvathipuram: [18.7833, 83.4167],
+  Bhimavaram: [16.5449, 81.5212],
+  Hanamkonda: [18.0077, 79.5570],
+  Jagtial: [18.7880, 78.9120],
+  Jangaon: [17.7260, 79.1520],
+  Bhupalpally: [18.4325, 79.8640],
+  Gadwal: [16.2347, 77.7990],
+  Kamareddy: [18.3218, 78.3416],
+  Kothagudem: [17.5546, 80.6281],
+  Mancherial: [18.8739, 79.4590],
+  Medak: [18.0463, 78.2634],
+  Shamirpet: [17.5746, 78.5750],
+  Mulugu: [18.1896, 79.9360],
+  Nagarkurnool: [16.4809, 78.3115],
+  Narayanpet: [16.7490, 77.4950],
+  Nirmal: [19.0963, 78.3489],
+  Peddapalli: [18.6167, 79.3833],
+  Sircilla: [18.3833, 78.8167],
+  Shamshabad: [17.2403, 78.4291],
+  Suryapet: [17.1396, 79.6210],
+  Vikarabad: [17.3373, 77.9044],
+  Wanaparthy: [16.3670, 78.0620],
+  Yadadri: [17.5150, 78.8900]
 };
 
 function haversineDistance(first, second) {
@@ -325,12 +362,12 @@ function QuantumOperationsWorkspace() {
       <section className="quantum-use-summary">
         <article><span>Use-case catalogue</span><b>{logisticsQuantumUseCases.length}</b><small>UC038–UC044</small></article>
         <article><span>Priority domain</span><b>Logistics</b><small>Routing, scheduling and network design</small></article>
-        <article><span>Execution status</span><b>{frameworkStatus ? "Qiskit available" : "API unavailable"}</b><small>{frameworkStatus?.simulator || "No live quantum backend response"}</small></article>
+        <article><span>Execution status</span><b>{frameworkStatus ? "Qiskit available" : "Planning mode"}</b><small>{frameworkStatus?.simulator || "Live operational API not connected"}</small></article>
       </section>
 
       <section className="quantum-offline-note" aria-label="Offline quantum planning availability">
-        <b>Website use when live API is unavailable</b>
-        <p>The use-case catalogue and browser decision-support comparisons remain available. Route fallback can run locally for planning; it is not live Qiskit hardware or simulator execution. Live backend access is required for the repository’s Python/Qiskit QAOA result.</p>
+        <b>Planning coverage: {quantumDemoCities.length} AP and Telangana locations</b>
+        <p>This is static district/location planning coverage, not a live traffic or connected-network feed. The catalogue and browser planning comparisons remain available. Real-time government operations require authenticated live road, traffic, port, rail and weather APIs.</p>
       </section>
 
       <section className="quantum-framework-panel" aria-label="Quantum framework stack">
