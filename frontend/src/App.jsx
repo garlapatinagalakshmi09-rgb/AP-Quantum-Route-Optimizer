@@ -349,7 +349,7 @@ function QuantumOperationsWorkspace() {
   const [frameworkStatus, setFrameworkStatus] = useState(null);
   const [selectedCities, setSelectedCities] = useState(["Vijayawada", "Guntur", "Amaravati"]);
   const [citySearch, setCitySearch] = useState("");
-  const [cityPickerOpen, setCityPickerOpen] = useState(false);
+  const [cityPickerOpen, setCityPickerOpen] = useState(true);
   const [cityState, setCityState] = useState("All India");
   const [runResult, setRunResult] = useState(null);
   const [liveRouteGeometry, setLiveRouteGeometry] = useState(null);
@@ -370,8 +370,7 @@ function QuantumOperationsWorkspace() {
     return quantumDemoCities
       .filter(city => stateCities.includes(city))
       .filter(city => !selectedCities.includes(city))
-      .filter(city => !query || city.toLowerCase().includes(query))
-      .slice(0, 8);
+      .filter(city => !query || city.toLowerCase().includes(query));
   }, [citySearch, selectedCities, cityState]);
 
   useEffect(() => {
@@ -558,14 +557,15 @@ function QuantumOperationsWorkspace() {
                   type="search"
                   value={citySearch}
                   onChange={event => setCitySearch(event.target.value)}
-                  onFocus={() => setCityPickerOpen(true)}
-                  onBlur={() => window.setTimeout(() => setCityPickerOpen(false), 120)}
                   placeholder={selectedCities.length >= 6 ? "Maximum of 6 cities reached" : "Search planning cities"}
                   disabled={selectedCities.length >= 6}
                   aria-label="Search planning cities"
                 />
               </div>
             </div>
+            <button type="button" className="quantum-city-options-toggle" onClick={() => setCityPickerOpen(current => !current)}>
+              {cityPickerOpen ? "Hide city options" : "Show city options"}
+            </button>
             {cityPickerOpen && (
               <div className="quantum-city-suggestions">
                 {citySuggestions.length > 0 ? citySuggestions.map(city => (
