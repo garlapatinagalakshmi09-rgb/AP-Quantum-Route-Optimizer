@@ -352,6 +352,9 @@ function QuantumOperationsWorkspace() {
   const [cityPickerOpen, setCityPickerOpen] = useState(false);
   const [cityState, setCityState] = useState("All India");
   const [runResult, setRunResult] = useState(null);
+  const [liveRouteGeometry, setLiveRouteGeometry] = useState(null);
+  const [liveRouteStatus, setLiveRouteStatus] = useState("");
+  const [liveWeather, setLiveWeather] = useState(null);
   const [runError, setRunError] = useState("");
   const [running, setRunning] = useState(false);
   const [decisionWorkload, setDecisionWorkload] = useState(100);
@@ -382,6 +385,32 @@ function QuantumOperationsWorkspace() {
       .catch(() => setFrameworkStatus(null));
   }, []);
 
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch("https://api.open-meteo.com/v1/forecast?latitude=16.5062&longitude=80.6480&current=temperature_2m,precipitation,weather_code,wind_speed_10m&timezone=Asia%2FKolkata", { signal: controller.signal })
+      .then(response => response.ok ? response.json() : Promise.reject(new Error("Weather unavailable")))
+      .then(data => setLiveWeather(data.current))
+      .catch(() => setLiveWeather(null));
+    return () => controller.abort();
+  }, []);
+
+  const fetchLiveRoadRoute = async route => {
+    const points = route.map(city => quantumDemoCityCoordinates[city] || indiaPlanningLocationCoordinates[city]).filter(Boolean);
+    if (points.length < 2) return;
+    setLiveRouteStatus("Loading live road route...");
+    try {
+      const coordinates = points.map(([lat, lon]) => `${lon},${lat}`).join(";");
+      const response = await fetch(`https://router.project-osrm.org/route/v1/driving/${coordinates}?overview=full&geometries=geojson`);
+      const data = await response.json();
+      if (!response.ok || data.code !== "Ok" || !data.routes?.[0]) throw new Error("Road route unavailable");
+      setLiveRouteGeometry(data.routes[0].geometry.coordinates.map(([lon, lat]) => [lat, lon]));
+      setLiveRouteStatus(`Live public road route · ${(data.routes[0].distance / 1000).toFixed(1)} km`);
+    } catch (error) {
+      setLiveRouteGeometry(null);
+      setLiveRouteStatus("Public road routing unavailable; showing planning line.");
+    }
+  };
+
   const addCity = city => {
     setSelectedCities(current => {
       if (current.includes(city) || current.length >= 6) return current;
@@ -398,6 +427,8 @@ function QuantumOperationsWorkspace() {
   const runQuantumDemo = async () => {
     setRunError("");
     setRunResult(null);
+    setLiveRouteGeometry(null);
+    setLiveRouteStatus("");
     if (selectedCities.length < 2 || selectedCities.length > 6) {
       setRunError("Select between 2 and 6 cities.");
       return;
@@ -423,11 +454,16 @@ function QuantumOperationsWorkspace() {
           classical_metrics: fallback.classical_metrics,
           planned_metrics: fallback.planned_metrics
         });
+        fetchLiveRoadRoute(data.quantum.route || fallback.route);
       } else {
-        setRunResult(runBrowserRouteFallback(selectedCities));
+        const fallback = runBrowserRouteFallback(selectedCities);
+        setRunResult(fallback);
+        fetchLiveRoadRoute(fallback.route);
       }
     } catch (error) {
-      setRunResult(runBrowserRouteFallback(selectedCities));
+      const fallback = runBrowserRouteFallback(selectedCities);
+      setRunResult(fallback);
+      fetchLiveRoadRoute(fallback.route);
     } finally {
       window.clearTimeout(timeoutId);
       setRunning(false);
@@ -470,7 +506,12 @@ function QuantumOperationsWorkspace() {
 
       <section className="quantum-offline-note" aria-label="Offline quantum planning availability">
         <b>Planning coverage: {indiaPlanningStates.length} states / UTs and {quantumDemoCities.length} curated planning locations</b>
-        <p>This is curated static planning coverage, not every locality and not a live traffic or connected-network feed. The catalogue and planning comparisons remain available. Real-time government operations require authenticated live road, traffic, port, rail and weather APIs.</p>
+        <p>This is curated static planning coverage, not every locality. Public road routing and weather may update live; traffic, congestion and government fleet records require authenticated sources. Real-time government operations require connected road, traffic, port, rail and weather APIs.</p>
+        {liveWeather ? (
+          <small>Vijayawada public weather · {liveWeather.temperature_2m}°C · precipitation {liveWeather.precipitation} mm · wind {liveWeather.wind_speed_10m} km/h</small>
+        ) : (
+          <small>Vijayawada public weather unavailable</small>
+        )}
       </section>
 
       <section className="quantum-framework-panel" aria-label="Quantum framework stack">
@@ -565,8 +606,12 @@ function QuantumOperationsWorkspace() {
                     </CircleMarker>
                   ) : null;
                 })}
-                <Polyline positions={runResult.route.map(city => quantumDemoCityCoordinates[city] || indiaPlanningLocationCoordinates[city]).filter(Boolean)} pathOptions={{color:"#174f7a", weight:3}} />
+                <Polyline
+                  positions={liveRouteGeometry || runResult.route.map(city => quantumDemoCityCoordinates[city] || indiaPlanningLocationCoordinates[city]).filter(Boolean)}
+                  pathOptions={{color:"#174f7a", weight:3}}
+                />
               </MapContainer>
+              {liveRouteStatus && <div className="quantum-live-route-status">{liveRouteStatus}</div>}
             </div>
             {runResult.classical_metrics && runResult.planned_metrics && (
               <div className="quantum-comparison-table">
@@ -746,6 +791,21 @@ function RoleOverview({ role, setActiveNav }) {
 function StatusPill({ status }) {
   const statusClass = status.toLowerCase().replaceAll(" ", "-");
   return <span className={`status-pill ${statusClass}`}>{status}</span>;
+}
+
+function usePersistentState(key, initialValue) {
+  const [value, setValue] = useState(() => {
+    try {
+      const stored = window.localStorage.getItem(key);
+      return stored ? JSON.parse(stored) : initialValue;
+    } catch {
+      return initialValue;
+    }
+  });
+  useEffect(() => {
+    window.localStorage.setItem(key, JSON.stringify(value));
+  }, [key, value]);
+  return [value, setValue];
 }
 
 function CustomerWorkspace({ activeNav, setActiveNav }) {
@@ -1140,6 +1200,11 @@ export default function App() {
   const [selectedShipment, setSelectedShipment] = useState(null);
   const [topNotificationsOpen, setTopNotificationsOpen] = useState(false);
   const [selectedFleetAction, setSelectedFleetAction] = useState(null);
+  const [fleetActions, setFleetActions] = usePersistentState("ap-fleet-actions", [
+    { id: "fleet-1", title: "Vehicle QT-82 assignment", detail: "Assign an available vehicle to consignment QT-24891.", status: "Overdue" },
+    { id: "fleet-2", title: "Maintenance approval", detail: "QT-74 requires brake inspection approval before dispatch.", status: "Due today" },
+    { id: "fleet-3", title: "Driver document review", detail: "Mahesh Prasad submitted a licence renewal for verification.", status: "Pending" }
+  ]);
   const [userView, setUserView] = useState("All users");
   const [addUserOpen, setAddUserOpen] = useState(false);
   const [customUsers, setCustomUsers] = useState([]);
@@ -1640,11 +1705,11 @@ export default function App() {
                 <article><small>Coverage</small><b>94%</b><span>Regional network</span></article>
               </section>
               <section className="console-panel fleet-pending-panel">
-                <div className="console-panel-title"><div><h2>Pending fleet actions</h2><p>Items requiring operator review.</p></div><button type="button" className="console-filter" onClick={() => setSelectedFleetAction({title:"Fleet action queue",detail:"Review 3 overdue and 4 active pending fleet requests.",type:"queue"})}>Open queue</button></div>
+                <div className="console-panel-title"><div><h2>Pending fleet actions</h2><p>{fleetActions.length} items requiring operator review.</p></div><button type="button" className="console-filter" onClick={() => setSelectedFleetAction({title:"Fleet action queue",detail:`Review ${fleetActions.length} pending fleet requests.`,type:"queue"})}>Open queue</button></div>
                 <div className="fleet-action-list">
-                  <button type="button" onClick={() => setSelectedFleetAction({title:"Vehicle QT-82 assignment",detail:"Assign an available vehicle to consignment QT-24891.",type:"assignment"})}><b>Vehicle assignment overdue</b><span>QT-82 · Vijayawada · 38 min overdue</span><ChevronRight /></button>
-                  <button type="button" onClick={() => setSelectedFleetAction({title:"Maintenance approval",detail:"QT-74 requires brake inspection approval before dispatch.",type:"maintenance"})}><b>Maintenance approval</b><span>QT-74 · Guntur · scheduled today</span><ChevronRight /></button>
-                  <button type="button" onClick={() => setSelectedFleetAction({title:"Driver document review",detail:"Mahesh Prasad submitted a licence renewal for verification.",type:"document"})}><b>Driver document review</b><span>Mahesh Prasad · Vijayawada</span><ChevronRight /></button>
+                  {fleetActions.length > 0 ? fleetActions.map(action => (
+                    <button type="button" key={action.id} onClick={() => setSelectedFleetAction(action)}><b>{action.title}</b><span>{action.status} · {action.detail}</span><ChevronRight /></button>
+                  )) : <p className="fleet-actions-empty">No pending fleet actions.</p>}
                 </div>
               </section>
               {selectedFleetAction && (
@@ -1654,7 +1719,13 @@ export default function App() {
                     <p>{selectedFleetAction.detail}</p>
                     <footer>
                       <button type="button" className="console-secondary" onClick={() => setSelectedFleetAction(null)}>Close</button>
-                      <button type="button" className="console-primary" onClick={() => { setConsoleNotice(`${selectedFleetAction.title} completed in the demonstration workspace.`); setSelectedFleetAction(null); }}>Complete action</button>
+                      {selectedFleetAction.id && (
+                        <button type="button" className="console-primary" onClick={() => {
+                          setFleetActions(current => current.filter(action => action.id !== selectedFleetAction.id));
+                          setConsoleNotice(`${selectedFleetAction.title} completed.`);
+                          setSelectedFleetAction(null);
+                        }}>Complete action</button>
+                      )}
                     </footer>
                   </section>
                 </div>
