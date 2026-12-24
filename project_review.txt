@@ -1,0 +1,2003 @@
+﻿
+========================================
+FILE: frontend\src\App.jsx
+========================================
+import React, { useState } from "react";
+
+import {
+  MapContainer,
+  TileLayer,
+  CircleMarker,
+  Polyline,
+  Popup,
+  ZoomControl
+} from "react-leaflet";
+
+import "leaflet/dist/leaflet.css";
+
+import {
+  BrainCircuit,
+  MapPin,
+  Route,
+  Zap,
+  CloudSun,
+  Activity,
+  Cpu,
+  Clock,
+  RefreshCw
+} from "lucide-react";
+
+const API =
+  import.meta.env.VITE_API_URL ||
+  "http://127.0.0.1:5000/api";
+
+// 20 Andhra Pradesh cities
+
+const cities = [
+  { name: "Vijayawada", lat: 16.5062, lon: 80.6480 },
+  { name: "Guntur", lat: 16.3067, lon: 80.4365 },
+  { name: "Amaravati", lat: 16.5417, lon: 80.5150 },
+  { name: "Tenali", lat: 16.2395, lon: 80.6493 },
+  { name: "Machilipatnam", lat: 16.1809, lon: 81.1300 },
+  { name: "Eluru", lat: 16.7107, lon: 81.0952 },
+  { name: "Ongole", lat: 15.5057, lon: 80.0499 },
+  { name: "Visakhapatnam", lat: 17.6868, lon: 83.2185 },
+  { name: "Tirupati", lat: 13.6288, lon: 79.4192 },
+  { name: "Nellore", lat: 14.4426, lon: 79.9865 },
+  { name: "Kurnool", lat: 15.8281, lon: 78.0373 },
+  { name: "Kadapa", lat: 14.4674, lon: 78.8241 },
+  { name: "Anantapur", lat: 14.6819, lon: 77.6006 },
+  { name: "Chittoor", lat: 13.2172, lon: 79.1003 },
+  { name: "Rajahmundry", lat: 17.0005, lon: 81.8040 },
+  { name: "Kakinada", lat: 16.9891, lon: 82.2475 },
+  { name: "Srikakulam", lat: 18.2949, lon: 83.8938 },
+  { name: "Vizianagaram", lat: 18.1067, lon: 83.3956 },
+  { name: "Hindupur", lat: 13.8281, lon: 77.4914 },
+  { name: "Proddatur", lat: 14.7502, lon: 78.5481 }
+];
+
+const INDIA_BOUNDS = [
+  [6.5, 68.0],
+  [37.5, 97.5]
+];
+
+const menuItems = [
+  { name: "Dashboard", icon: Activity },
+  { name: "Route Optimizer", icon: Route },
+  { name: "Quantum Engine", icon: BrainCircuit },
+  { name: "Weather Intelligence", icon: CloudSun }
+];
+
+export default function App() {
+
+  const [activePage, setActivePage] = useState("Dashboard");
+
+  const [selected, setSelected] = useState([
+    "Vijayawada",
+    "Guntur",
+    "Amaravati",
+    "Tenali"
+  ]);
+
+  const [result, setResult] = useState(null);
+  const [quantumResult, setQuantumResult] = useState(null);
+  const [weather, setWeather] = useState(null);
+
+  const [loading, setLoading] = useState(false);
+  const [quantumLoading, setQuantumLoading] = useState(false);
+  const [message, setMessage] = useState("");
+
+  // NAVIGATION
+
+  function navigateTo(page) {
+    setActivePage(page);
+
+    setTimeout(() => {
+      const sectionIds = {
+        Dashboard: "dashboard-section",
+        "Route Optimizer": "route-section",
+        "Quantum Engine": "quantum-section",
+        "Weather Intelligence": "weather-section"
+      };
+
+      document
+        .getElementById(sectionIds[page])
+        ?.scrollIntoView({
+          behavior: "smooth",
+          block: "start"
+        });
+
+    }, 100);
+  }
+
+  // CITY SELECTION
+
+  function toggleCity(name) {
+
+    setSelected(old => {
+
+      if (old.includes(name)) {
+        return old.length > 2
+          ? old.filter(city => city !== name)
+          : old;
+      }
+
+      if (old.length >= 5) {
+        setMessage("You can select a maximum of 5 cities.");
+        return old;
+      }
+
+      setMessage("");
+      return [...old, name];
+
+    });
+
+    setResult(null);
+    setQuantumResult(null);
+    setWeather(null);
+  }
+
+  // CLASSICAL AND QUANTUM OPTIMIZATION
+
+  async function optimize() {
+
+    if (selected.length < 2 || selected.length > 5) {
+      setMessage("Please select between 2 and 5 cities.");
+      return;
+    }
+
+    setLoading(true);
+    setQuantumLoading(false);
+    setMessage("");
+
+    setResult(null);
+    setQuantumResult(null);
+
+    try {
+
+      const response = await fetch(`${API}/optimize`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          cities: selected
+        })
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(
+          data.error || "Classical optimization failed."
+        );
+      }
+
+      if (!data.classical) {
+        throw new Error("Classical route result is missing.");
+      }
+
+      setResult(data);
+
+      // QUANTUM SIMULATION
+
+      setQuantumLoading(true);
+
+      const quantumResponse = await fetch(`${API}/quantum`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          cities: selected
+        })
+      });
+
+      const quantumData = await quantumResponse.json();
+
+      if (!quantumResponse.ok) {
+        throw new Error(
+          quantumData.details ||
+          quantumData.error ||
+          "Quantum optimization failed."
+        );
+      }
+
+      if (!quantumData.quantum) {
+        throw new Error("Quantum result is missing.");
+      }
+
+      setQuantumResult(quantumData.quantum);
+
+    } catch (error) {
+
+      setMessage(
+        error.message || "Could not connect to backend."
+      );
+
+    } finally {
+
+      setLoading(false);
+      setQuantumLoading(false);
+
+    }
+  }
+
+  // WEATHER
+
+  async function checkWeather() {
+
+    setMessage("");
+    setWeather(null);
+
+    try {
+
+      const response = await fetch(
+        `${API}/weather?city=${encodeURIComponent(selected[0])}`
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(
+          data.error || "Weather unavailable."
+        );
+      }
+
+      setWeather(data);
+
+    } catch (error) {
+
+      setMessage(
+        error.message || "Weather service unavailable."
+      );
+
+    }
+  }
+
+  // ROUTE DATA
+
+  const classicalRoute =
+    result?.classical?.route || [];
+
+  const quantumRoute =
+    quantumResult?.route || [];
+
+  function getCoordinates(route) {
+
+    return route
+      .map(name => {
+        const city = cities.find(c => c.name === name);
+
+        return city
+          ? [city.lat, city.lon]
+          : null;
+      })
+      .filter(Boolean);
+
+  }
+
+  const classicalCoordinates =
+    getCoordinates(classicalRoute);
+
+  const quantumCoordinates =
+    getCoordinates(quantumRoute);
+
+  const classicalDistance =
+    result?.classical?.distance_km;
+
+  const quantumDistance =
+    quantumResult?.distance_km;
+
+  const classicalTime =
+    result?.classical?.execution_time_ms;
+
+  const quantumTime =
+    quantumResult?.execution_time_ms;
+
+  // MAP AND DASHBOARD
+
+  return (
+
+    <div className="app">
+
+      {/* SIDEBAR */}
+
+      <aside className="sidebar">
+
+        <div className="logo">
+          <BrainCircuit size={30} />
+          Q-ROUTE AI
+        </div>
+
+        <p className="side-label">WORKSPACE</p>
+
+        <nav className="workspace-nav">
+
+          {menuItems.map(item => {
+
+            const Icon = item.icon;
+
+            return (
+              <button
+                key={item.name}
+                type="button"
+                className={
+                  activePage === item.name
+                    ? "nav active"
+                    : "nav"
+                }
+                onClick={() => navigateTo(item.name)}
+              >
+                <Icon size={18} />
+                <span>{item.name}</span>
+              </button>
+            );
+
+          })}
+
+        </nav>
+
+        <div className="side-bottom">
+          SYSTEM DEVELOPMENT
+          <br />
+          Andhra Pradesh Network
+        </div>
+
+      </aside>
+
+      {/* MAIN CONTENT */}
+
+      <main className="main">
+
+        {/* HEADER */}
+
+        <header
+          className="header"
+          id="dashboard-section"
+        >
+
+          <div>
+
+            <p className="eyebrow">
+              ANDHRA PRADESH | LOGISTICS INTELLIGENCE
+            </p>
+
+            <h1>Quantum Route Optimizer</h1>
+
+            <p className="subtitle">
+              Intelligent route planning powered by
+              classical and quantum computing research.
+            </p>
+
+          </div>
+
+          <span className="online">
+            â— SYSTEM ONLINE
+          </span>
+
+        </header>
+
+        {/* DASHBOARD STATISTICS */}
+
+        <section className="stats">
+
+          <div className="stat">
+            <MapPin />
+            <small>AVAILABLE CITIES</small>
+            <strong>{cities.length}</strong>
+          </div>
+
+          <div className="stat">
+            <Route />
+            <small>SELECTED STOPS</small>
+            <strong>{selected.length}</strong>
+          </div>
+
+          <div className="stat">
+            <Zap />
+            <small>CLASSICAL DISTANCE</small>
+            <strong>
+              {classicalDistance != null
+                ? `${classicalDistance} km`
+                : "--"}
+            </strong>
+          </div>
+
+          <div className="stat">
+            <BrainCircuit />
+            <small>QUANTUM ENGINE</small>
+            <strong>
+              {quantumResult
+                ? "EXECUTED"
+                : quantumLoading
+                ? "RUNNING"
+                : "READY"}
+            </strong>
+          </div>
+
+        </section>
+
+        {/* ROUTE OPTIMIZER */}
+
+        <section
+          className="grid"
+          id="route-section"
+        >
+
+          <div className="panel">
+
+            <p className="eyebrow">
+              ROUTE CONFIGURATION
+            </p>
+
+            <h2>Select destinations</h2>
+
+            <p className="subtitle">
+              Choose 2 to 5 cities from Andhra Pradesh.
+            </p>
+
+            <div className="city-list">
+
+              {cities.map(city => (
+
+                <button
+                  key={city.name}
+                  type="button"
+                  className={
+                    selected.includes(city.name)
+                      ? "city chosen"
+                      : "city"
+                  }
+                  onClick={() => toggleCity(city.name)}
+                >
+
+                  <span>
+                    {selected.includes(city.name) ? "âœ“" : "+"}
+                  </span>
+
+                  {city.name}
+
+                  <MapPin size={16} />
+
+                </button>
+
+              ))}
+
+            </div>
+
+            <button
+              className="primary"
+              onClick={optimize}
+              disabled={loading || quantumLoading}
+            >
+
+              <Zap size={18} />
+
+              {loading || quantumLoading
+                ? "OPTIMIZING..."
+                : "OPTIMIZE ROUTE"}
+
+            </button>
+
+            <button
+              className="secondary"
+              onClick={checkWeather}
+              disabled={loading || quantumLoading}
+            >
+
+              <CloudSun size={18} />
+              CHECK WEATHER
+
+            </button>
+
+            {(loading || quantumLoading) && (
+              <p className="subtitle">
+                Running classical and quantum optimization...
+              </p>
+            )}
+
+            {message && (
+              <p className="error">{message}</p>
+            )}
+
+          </div>
+
+          {/* INDIA AND ANDHRA PRADESH MAP */}
+
+          <div className="panel map-panel">
+
+            <p className="eyebrow">
+              GEOSPATIAL INTELLIGENCE
+            </p>
+
+            <h2>India & Andhra Pradesh Network</h2>
+
+            <p className="subtitle">
+              Interactive route visualization across Andhra Pradesh.
+            </p>
+
+            <MapContainer
+              center={[16.5, 80.6]}
+              zoom={7}
+              minZoom={5}
+              maxZoom={13}
+              maxBounds={INDIA_BOUNDS}
+              maxBoundsViscosity={1}
+              className="map"
+              scrollWheelZoom={true}
+              zoomControl={false}
+              worldCopyJump={false}
+            >
+
+              <ZoomControl position="topright" />
+
+              <TileLayer
+                attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+                url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+                noWrap={true}
+              />
+
+              {/* CLASSICAL ROUTE */}
+
+              {classicalCoordinates.length > 1 && (
+
+                <Polyline
+                  positions={classicalCoordinates}
+                  pathOptions={{
+                    color: "#762F43",
+                    weight: 5,
+                    opacity: 0.95
+                  }}
+                />
+
+              )}
+
+              {/* QUANTUM ROUTE */}
+
+              {quantumCoordinates.length > 1 && (
+
+                <Polyline
+                  positions={quantumCoordinates}
+                  pathOptions={{
+                    color: "#C58A98",
+                    weight: 5,
+                    opacity: 1,
+                    dashArray: "10 8"
+                  }}
+                />
+
+              )}
+
+              {/* CITY MARKERS */}
+
+              {cities.map(city => {
+
+                const isSelected =
+                  selected.includes(city.name);
+
+                return (
+
+                  <CircleMarker
+                    key={city.name}
+                    center={[city.lat, city.lon]}
+                    radius={isSelected ? 8 : 5}
+                    pathOptions={{
+                      color: "#762F43",
+                      fillColor: isSelected
+                        ? "#762F43"
+                        : "#C58A98",
+                      fillOpacity: 0.9,
+                      weight: 2
+                    }}
+                  >
+
+                    <Popup>
+
+                      <strong>{city.name}</strong>
+
+                      <br />
+                      Andhra Pradesh, India
+
+                      <br />
+                      Latitude: {city.lat}
+
+                      <br />
+                      Longitude: {city.lon}
+
+                    </Popup>
+
+                  </CircleMarker>
+
+                );
+
+              })}
+
+            </MapContainer>
+
+            <div className="qroute-map-legend">
+
+              <span>
+                <i className="legend-dot classical-dot"></i>
+                Classical Route
+              </span>
+
+              <span>
+                <i className="legend-dot quantum-dot"></i>
+                Quantum Route
+              </span>
+
+              <span>
+                <i className="legend-dot city-dot"></i>
+                AP Cities
+              </span>
+
+            </div>
+
+            <p className="map-note">
+              India-only map navigation. Classical route:
+              Burgundy. Quantum route: Dusty Rose.
+              Distances currently use straight-line city coordinates.
+            </p>
+
+          </div>
+
+        </section>
+
+        {/* WEATHER INTELLIGENCE */}
+
+        <section
+          className="panel weather-section"
+          id="weather-section"
+        >
+
+          <p className="eyebrow">
+            WEATHER INTELLIGENCE
+          </p>
+
+          <h2>Weather conditions</h2>
+
+          <p className="subtitle">
+            Weather information for your selected starting city:
+            {" "}{selected[0]}.
+          </p>
+
+          <button
+            className="secondary"
+            onClick={checkWeather}
+          >
+
+            <CloudSun size={18} />
+            CHECK WEATHER
+
+          </button>
+
+          {weather && (
+
+            <div className="weather">
+
+              <h3>{weather.city} Weather</h3>
+
+              <p>
+                Temperature: {weather.temperature_c} Â°C
+              </p>
+
+              <p>
+                Wind: {weather.wind_speed_kmh} km/h
+              </p>
+
+              <p>
+                Precipitation: {weather.precipitation_mm} mm
+              </p>
+
+            </div>
+
+          )}
+
+        </section>
+
+        {/* CLASSICAL AND QUANTUM RESULTS */}
+
+        <section className="grid bottom">
+
+          {/* CLASSICAL */}
+
+          <div className="panel">
+
+            <p className="eyebrow">
+              CLASSICAL OPTIMIZATION
+            </p>
+
+            <h2>Classical route</h2>
+
+            {result ? (
+
+              <>
+
+                <div className="route-list">
+
+                  {classicalRoute.map((city, i) => (
+
+                    <div key={`${city}-${i}`}>
+                      {i + 1}. {city}
+                    </div>
+
+                  ))}
+
+                </div>
+
+                <p>
+                  Distance: <b>{classicalDistance} km</b>
+                </p>
+
+                <p>
+                  Execution: <b>{classicalTime} ms</b>
+                </p>
+
+                <p>
+                  Method: {result.classical.method}
+                </p>
+
+              </>
+
+            ) : (
+
+              <p className="subtitle">
+                Run optimization to view results.
+              </p>
+
+            )}
+
+          </div>
+
+          {/* QUANTUM ENGINE */}
+
+          <div
+            className="panel"
+            id="quantum-section"
+          >
+
+            <p className="eyebrow">
+              QUANTUM COMPUTING
+            </p>
+
+            <h2>QAOA Quantum Engine</h2>
+
+            {quantumLoading ? (
+
+              <div className="quantum">
+
+                <RefreshCw size={35} />
+
+                <h3>Quantum simulation running...</h3>
+
+                <p>
+                  Executing QAOA circuit on Qiskit Aer.
+                </p>
+
+              </div>
+
+            ) : quantumResult ? (
+
+              <div className="quantum">
+
+                <BrainCircuit size={42} />
+
+                <h3>Quantum simulation completed</h3>
+
+                <p>
+                  Distance: <b>{quantumDistance} km</b>
+                </p>
+
+                <p>
+                  Execution: <b>{quantumTime} ms</b>
+                </p>
+
+                <p>
+                  Qubits: <b>{quantumResult.qubits}</b>
+                </p>
+
+                <p>
+                  QAOA layers: <b>{quantumResult.layers}</b>
+                </p>
+
+                <p>
+                  Circuit depth: <b>{quantumResult.circuit_depth}</b>
+                </p>
+
+                <p>
+                  Iterations: <b>{quantumResult.iterations}</b>
+                </p>
+
+                <p>
+                  Measurement shots: <b>{quantumResult.shots}</b>
+                </p>
+
+                <p className="map-note">
+                  {quantumResult.method}
+                </p>
+
+              </div>
+
+            ) : (
+
+              <div className="quantum">
+
+                <BrainCircuit size={42} />
+
+                <h3>Quantum engine ready</h3>
+
+                <p>
+                  Select cities and click Optimize Route
+                  to execute the quantum simulation.
+                </p>
+
+              </div>
+
+            )}
+
+          </div>
+
+        </section>
+
+        {/* PERFORMANCE ANALYTICS */}
+
+        {result && quantumResult && (
+
+          <section className="panel comparison">
+
+            <p className="eyebrow">
+              PERFORMANCE ANALYTICS
+            </p>
+
+            <h2>Classical vs Quantum comparison</h2>
+
+            <div className="stats">
+
+              <div className="stat">
+                <Route />
+                <small>CLASSICAL DISTANCE</small>
+                <strong>{classicalDistance} km</strong>
+              </div>
+
+              <div className="stat">
+                <BrainCircuit />
+                <small>QUANTUM DISTANCE</small>
+                <strong>{quantumDistance} km</strong>
+              </div>
+
+              <div className="stat">
+                <Clock />
+                <small>CLASSICAL TIME</small>
+                <strong>{classicalTime} ms</strong>
+              </div>
+
+              <div className="stat">
+                <Cpu />
+                <small>QUANTUM TIME</small>
+                <strong>{quantumTime} ms</strong>
+              </div>
+
+            </div>
+
+            <h3>Quantum route</h3>
+
+            <div className="route-list">
+
+              {quantumRoute.map((city, index) => (
+
+                <div key={`${city}-${index}`}>
+                  {index + 1}. {city}
+                </div>
+
+              ))}
+
+            </div>
+
+            <p>
+              Distance difference:
+              <b>
+                {" "}
+                {Math.abs(
+                  classicalDistance - quantumDistance
+                ).toFixed(2)} km
+              </b>
+            </p>
+
+            <p className="map-note">
+              Experimental comparison between a classical
+              exact-permutation solver and a QAOA-inspired
+              quantum-circuit simulation. The simulator runs
+              on classical hardware. No quantum advantage
+              is established.
+            </p>
+
+          </section>
+
+        )}
+
+        <footer>
+          AP QUANTUM ROUTE OPTIMIZER | DEVELOPMENT PROTOTYPE
+        </footer>
+
+      </main>
+
+    </div>
+
+  );
+
+}
+
+========================================
+FILE: frontend\src\index.css
+========================================
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap');
+
+/* GLOBAL */
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: #FAF8F8;
+  color: #382A30;
+  font-family: 'DM Sans', sans-serif;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
+/* MAIN LAYOUT */
+
+.app {
+  display: flex;
+  min-height: 100vh;
+}
+
+/* SIDEBAR */
+
+.sidebar {
+  width: 235px;
+  flex-shrink: 0;
+  background: #FFFFFF;
+  border-right: 1px solid #EADDE1;
+  padding: 28px 18px;
+  display: flex;
+  flex-direction: column;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #762F43;
+  font: 700 20px 'Space Grotesk', sans-serif;
+  margin-bottom: 55px;
+}
+
+.side-label,
+.eyebrow {
+  color: #9A7D85;
+  font-size: 10px;
+  letter-spacing: 1.6px;
+  font-weight: 700;
+}
+
+.workspace-nav {
+  display: flex;
+  flex-direction: column;
+}
+
+.nav {
+  width: 100%;
+  padding: 14px 10px;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  color: #82747A;
+  font-size: 13px;
+  border: none;
+  border-radius: 8px;
+  margin: 5px 0;
+  background: transparent;
+  text-align: left;
+  transition: 0.2s ease;
+}
+
+.nav:hover {
+  background: #FAF1F3;
+  color: #762F43;
+}
+
+.nav.active {
+  background: #F7EDEF;
+  color: #762F43;
+}
+
+.side-bottom {
+  margin-top: auto;
+  padding-top: 20px;
+  color: #398568;
+  font-size: 10px;
+  line-height: 2;
+  border-top: 1px solid #EADDE1;
+}
+
+/* MAIN CONTENT */
+
+.main {
+  flex: 1;
+  padding: 32px;
+  max-width: 1550px;
+  margin: auto;
+  min-width: 0;
+  width: 100%;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 28px;
+}
+
+h1,
+h2,
+h3 {
+  font-family: 'Space Grotesk', sans-serif;
+}
+
+h1 {
+  font-size: 32px;
+  margin: 8px 0;
+  color: #382A30;
+}
+
+h2 {
+  font-size: 19px;
+  margin: 8px 0 16px;
+  color: #382A30;
+}
+
+.subtitle {
+  color: #82747A;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.online {
+  color: #398568;
+  border: 1px solid #C9E3D8;
+  background: #EFF8F3;
+  border-radius: 20px;
+  padding: 10px 14px;
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+/* DASHBOARD STATISTICS */
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 15px;
+  margin-bottom: 18px;
+}
+
+.stat,
+.panel {
+  background: #FFFFFF;
+  border: 1px solid #EADDE1;
+  border-radius: 13px;
+  padding: 20px;
+  min-width: 0;
+  box-shadow: 0 3px 12px rgba(118, 47, 67, 0.045);
+}
+
+.stat svg {
+  display: block;
+  color: #762F43;
+  margin-bottom: 14px;
+}
+
+.stat small {
+  display: block;
+  color: #82747A;
+  font-size: 10px;
+}
+
+.stat strong {
+  display: block;
+  font-size: 23px;
+  margin-top: 8px;
+  color: #382A30;
+  overflow-wrap: anywhere;
+}
+
+/* GRID */
+
+.grid {
+  display: grid;
+  grid-template-columns: 330px minmax(0, 1fr);
+  gap: 18px;
+}
+
+/* CITY SELECTION */
+
+.city-list {
+  display: grid;
+  gap: 8px;
+  margin: 20px 0;
+}
+
+.city {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  text-align: left;
+  border: 1px solid #EADDE1;
+  border-radius: 8px;
+  color: #59434B;
+  background: #FFFFFF;
+  transition: 0.2s ease;
+}
+
+.city:hover {
+  border-color: #C58A98;
+  background: #FCF5F6;
+}
+
+.city span {
+  color: #A65C70;
+}
+
+.city svg {
+  margin-left: auto;
+  color: #9A7D85;
+}
+
+.city.chosen {
+  border-color: #762F43;
+  background: #F7EDEF;
+  color: #762F43;
+}
+
+/* ACTION BUTTONS */
+
+.primary,
+.secondary {
+  width: 100%;
+  border: 0;
+  border-radius: 8px;
+  padding: 14px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 9px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  transition: 0.2s ease;
+}
+
+.primary {
+  color: #FFFFFF;
+  background: linear-gradient(100deg, #762F43, #A6536B);
+}
+
+.primary:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px rgba(118, 47, 67, 0.2);
+}
+
+.secondary {
+  margin-top: 10px;
+  color: #762F43;
+  background: #F7EDEF;
+  border: 1px solid #EADDE1;
+}
+
+.secondary:hover:not(:disabled) {
+  background: #F0DDE2;
+}
+
+/* MAP */
+
+.map-panel {
+  min-height: 500px;
+  overflow: hidden;
+}
+
+.map {
+  height: 520px;
+  width: 100%;
+  border-radius: 15px;
+  border: 1px solid #EADDE1;
+  margin-top: 15px;
+  z-index: 1;
+}
+
+.qroute-map-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  margin-top: 18px;
+  color: #382A30;
+  font-size: 13px;
+}
+
+.qroute-map-legend span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.legend-dot {
+  width: 10px;
+  height: 10px;
+  display: inline-block;
+  border-radius: 50%;
+}
+
+.classical-dot {
+  background: #762F43;
+}
+
+.quantum-dot {
+  background: #C58A98;
+}
+
+.city-dot {
+  background: #A64D70;
+}
+
+.map-note {
+  color: #88747B;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+/* ROUTE RESULTS */
+
+.bottom {
+  margin-top: 18px;
+}
+
+.route-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 18px 0;
+}
+
+.route-list div {
+  padding: 10px;
+  background: #F7EDEF;
+  color: #762F43;
+  border-radius: 7px;
+  font-size: 12px;
+}
+
+.panel p {
+  font-size: 12px;
+  color: #82747A;
+}
+
+/* QUANTUM ENGINE */
+
+.quantum {
+  text-align: center;
+  padding: 25px 10px;
+  color: #A6536B;
+}
+
+.quantum h3 {
+  color: #762F43;
+}
+
+.quantum p {
+  line-height: 1.7;
+}
+
+/* WEATHER */
+
+.weather {
+  background: #F7F0F2;
+  padding: 12px;
+  border-radius: 8px;
+  margin-top: 12px;
+}
+
+.weather p {
+  margin: 6px 0;
+}
+
+/* ERROR */
+
+.error {
+  color: #A83248 !important;
+  background: #FCECEF;
+  padding: 10px;
+  border-radius: 8px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+/* FOOTER */
+
+footer {
+  color: #9A858C;
+  text-align: center;
+  font-size: 10px;
+  margin: 28px 0;
+}
+
+/* SECTION NAVIGATION */
+
+#dashboard-section,
+#route-section,
+#quantum-section,
+#weather-section {
+  scroll-margin-top: 25px;
+}
+
+/* TABLET */
+
+@media (max-width: 1000px) {
+
+  .sidebar {
+    width: 190px;
+  }
+
+  .main {
+    padding: 22px;
+  }
+
+  .stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .grid {
+    grid-template-columns: 1fr;
+  }
+
+}
+
+/* MOBILE */
+
+@media (max-width: 650px) {
+
+  .sidebar {
+    display: none;
+  }
+
+  .main {
+    padding: 15px;
+  }
+
+  .header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  h1 {
+    font-size: 25px;
+  }
+
+  .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .stat,
+  .panel {
+    padding: 15px;
+  }
+
+  .stat strong {
+    font-size: 19px;
+  }
+
+  .map {
+    height: 400px;
+  }
+
+  .qroute-map-legend {
+    gap: 12px;
+    font-size: 11px;
+  }
+
+}
+
+========================================
+FILE: frontend\src\main.jsx
+========================================
+import React from "react";
+import ReactDOM from "react-dom/client";
+import App from "./App.jsx";
+import "./index.css";
+import "leaflet/dist/leaflet.css";
+
+ReactDOM.createRoot(document.getElementById("root")).render(
+  <React.StrictMode>
+    <App />
+  </React.StrictMode>
+);
+
+========================================
+FILE: backend\classical\route_solver.py
+========================================
+from itertools import permutations
+from math import radians, sin, cos, sqrt, atan2
+from time import perf_counter
+
+# Andhra Pradesh city coordinates
+CITIES = {
+    "Vijayawada": (16.5062, 80.6480),
+    "Guntur": (16.3067, 80.4365),
+    "Amaravati": (16.5417, 80.5150),
+    "Tenali": (16.2395, 80.6493),
+    "Machilipatnam": (16.1809, 81.1300),
+    "Eluru": (16.7107, 81.0952),
+    "Ongole": (15.5057, 80.0499),
+    "Visakhapatnam": (17.6868, 83.2185),
+    "Tirupati": (13.6288, 79.4192),
+    "Nellore": (14.4426, 79.9865),
+    "Kurnool": (15.8281, 78.0373),
+    "Kadapa": (14.4674, 78.8241),
+    "Anantapur": (14.6819, 77.6006),
+    "Chittoor": (13.2172, 79.1003),
+    "Rajahmundry": (17.0005, 81.8040),
+    "Kakinada": (16.9891, 82.2475),
+    "Srikakulam": (18.2949, 83.8938),
+    "Vizianagaram": (18.1067, 83.3956),
+    "Hindupur": (13.8281, 77.4914),
+    "Proddatur": (14.7502, 78.5481)
+}
+
+
+def distance(a, b):
+    lat1, lon1 = CITIES[a]
+    lat2, lon2 = CITIES[b]
+
+    radius = 6371
+
+    dlat = radians(lat2 - lat1)
+    dlon = radians(lon2 - lon1)
+
+    value = (
+        sin(dlat / 2) ** 2
+        + cos(radians(lat1))
+        * cos(radians(lat2))
+        * sin(dlon / 2) ** 2
+    )
+
+    return 2 * radius * atan2(
+        sqrt(value),
+        sqrt(1 - value)
+    )
+
+
+def optimize_classical(selected):
+
+    if not isinstance(selected, list) or not 2 <= len(selected) <= 5:
+        raise ValueError("Select between 2 and 5 cities.")
+
+    if len(set(selected)) != len(selected):
+        raise ValueError("Duplicate cities are not allowed.")
+
+    for city in selected:
+        if city not in CITIES:
+            raise ValueError(f"Unknown city: {city}")
+
+    start = perf_counter()
+
+    first = selected[0]
+
+    best_route = None
+    best_distance = float("inf")
+
+    for order in permutations(selected[1:]):
+
+        route = [first, *order]
+
+        total = sum(
+            distance(route[i], route[i + 1])
+            for i in range(len(route) - 1)
+        )
+
+        if total < best_distance:
+            best_distance = total
+            best_route = route
+
+    elapsed = (perf_counter() - start) * 1000
+
+    return {
+        "route": best_route,
+        "distance_km": round(best_distance, 2),
+        "execution_time_ms": round(elapsed, 3),
+        "method": "Exact permutation search",
+        "cities_count": len(selected)
+    }
+
+========================================
+FILE: backend\quantum\qaoa_solver.py
+========================================
+import itertools
+import time
+import numpy as np
+
+from collections import Counter
+from scipy.optimize import minimize
+
+from qiskit import QuantumCircuit, transpile
+from qiskit.circuit.library import DiagonalGate
+from qiskit.quantum_info import Statevector
+from qiskit_aer import AerSimulator
+
+from backend.classical.route_solver import CITIES, distance
+
+
+def run_qaoa(
+    selected,
+    shots=4096,
+    layers=3,
+    restarts=5,
+    max_iterations=250
+):
+    """
+    Multi-start QAOA-inspired route optimization.
+
+    Uses:
+    - Qiskit QuantumCircuit
+    - Statevector simulation
+    - Qiskit Aer measurement
+    - COBYLA optimization
+    - Multiple random initializations
+
+    Note:
+    This is a compact route-index encoding experiment,
+    not a standard constrained TSP QAOA implementation.
+    """
+
+    start_time = time.perf_counter()
+
+    # ----------------------------------
+    # 1. INPUT VALIDATION
+    # ----------------------------------
+
+    if not 2 <= len(selected) <= 5:
+        raise ValueError("Select between 2 and 5 cities.")
+
+    if len(set(selected)) != len(selected):
+        raise ValueError("Duplicate cities are not allowed.")
+
+    for city in selected:
+        if city not in CITIES:
+            raise ValueError(f"Unknown city: {city}")
+
+    if layers < 1:
+        raise ValueError("Layers must be at least 1.")
+
+    if restarts < 1:
+        raise ValueError("Restarts must be at least 1.")
+
+    # ----------------------------------
+    # 2. GENERATE POSSIBLE ROUTES
+    # ----------------------------------
+
+    routes = [
+        (selected[0],) + tuple(order)
+        for order in itertools.permutations(selected[1:])
+    ]
+
+    route_costs = np.array([
+        sum(
+            distance(a, b)
+            for a, b in zip(route, route[1:])
+        )
+        for route in routes
+    ], dtype=float)
+
+    number_of_routes = len(routes)
+
+    # Classical exact optimum for benchmarking.
+    optimal_index = int(np.argmin(route_costs))
+    optimal_route = routes[optimal_index]
+    optimal_distance = float(route_costs[optimal_index])
+
+    # ----------------------------------
+    # 3. QUANTUM ENCODING
+    # ----------------------------------
+
+    number_of_qubits = max(
+        1,
+        int(np.ceil(np.log2(number_of_routes)))
+    )
+
+    state_count = 2 ** number_of_qubits
+
+    maximum_cost = max(float(np.max(route_costs)), 1.0)
+
+    normalized_costs = route_costs / maximum_cost
+
+    # Invalid binary encodings receive a penalty.
+    energies = np.ones(state_count, dtype=float) * 1.5
+
+    energies[:number_of_routes] = normalized_costs
+
+    # ----------------------------------
+    # 4. QUANTUM CIRCUIT
+    # ----------------------------------
+
+    def create_circuit(parameters, measured=False):
+
+        circuit = QuantumCircuit(number_of_qubits)
+
+        # Initial superposition.
+        circuit.h(range(number_of_qubits))
+
+        gammas = parameters[:layers]
+        betas = parameters[layers:]
+
+        for gamma, beta in zip(gammas, betas):
+
+            # Cost Hamiltonian phase separator.
+            phases = np.exp(-1j * gamma * energies)
+
+            circuit.append(
+                DiagonalGate(phases),
+                range(number_of_qubits)
+            )
+
+            # X mixer.
+            for qubit in range(number_of_qubits):
+                circuit.rx(2 * beta, qubit)
+
+        if measured:
+            circuit.measure_all()
+
+        return circuit
+
+    # ----------------------------------
+    # 5. EXPECTATION VALUE
+    # ----------------------------------
+
+    def objective(parameters):
+
+        circuit = create_circuit(parameters)
+
+        probabilities = Statevector.from_instruction(
+            circuit
+        ).probabilities()
+
+        return float(
+            np.dot(probabilities, energies)
+        )
+
+    # ----------------------------------
+    # 6. MULTI-START OPTIMIZATION
+    # ----------------------------------
+
+    rng = np.random.default_rng(42)
+
+    best_parameters = None
+    best_expectation = float("inf")
+
+    total_iterations = 0
+    restart_results = []
+
+    for restart in range(restarts):
+
+        initial_parameters = rng.uniform(
+            0,
+            2 * np.pi,
+            size=2 * layers
+        )
+
+        optimization = minimize(
+            objective,
+            initial_parameters,
+            method="COBYLA",
+            options={
+                "maxiter": max_iterations,
+                "rhobeg": 0.5,
+                "tol": 1e-5
+            }
+        )
+
+        total_iterations += int(optimization.nfev)
+
+        restart_results.append({
+            "restart": restart + 1,
+            "expectation": round(
+                float(optimization.fun),
+                6
+            ),
+            "iterations": int(optimization.nfev),
+            "success": bool(optimization.success)
+        })
+
+        if optimization.fun < best_expectation:
+
+            best_expectation = float(optimization.fun)
+
+            best_parameters = optimization.x.copy()
+
+    # ----------------------------------
+    # 7. FINAL QUANTUM MEASUREMENT
+    # ----------------------------------
+
+    final_circuit = create_circuit(
+        best_parameters,
+        measured=True
+    )
+
+    simulator = AerSimulator()
+
+    compiled = transpile(
+        final_circuit,
+        simulator
+    )
+
+    job = simulator.run(
+        compiled,
+        shots=shots
+    )
+
+    counts = job.result().get_counts()
+
+    # ----------------------------------
+    # 8. DECODE MEASUREMENT RESULTS
+    # ----------------------------------
+
+    valid_counts = Counter()
+
+    for bitstring, count in counts.items():
+
+        index = int(
+            bitstring.replace(" ", ""),
+            2
+        )
+
+        if index < number_of_routes:
+
+            valid_counts[index] += count
+
+    if not valid_counts:
+
+        raise RuntimeError(
+            "No valid route measured. Increase shots or restarts."
+        )
+
+    # Select the lowest-cost route actually measured.
+    measured_best_index = min(
+        valid_counts.keys(),
+        key=lambda index: route_costs[index]
+    )
+
+    measured_best_distance = float(
+        route_costs[measured_best_index]
+    )
+
+    measured_best_route = routes[measured_best_index]
+
+    # ----------------------------------
+    # 9. PERFORMANCE METRICS
+    # ----------------------------------
+
+    valid_shots = sum(valid_counts.values())
+
+    total_shots = sum(counts.values())
+
+    valid_probability = (
+        valid_shots / total_shots
+        if total_shots
+        else 0.0
+    )
+
+    optimal_measurements = valid_counts.get(
+        optimal_index,
+        0
+    )
+
+    optimal_success_probability = (
+        optimal_measurements / total_shots
+        if total_shots
+        else 0.0
+    )
+
+    optimality_gap = (
+        (
+            measured_best_distance - optimal_distance
+        ) / optimal_distance * 100
+        if optimal_distance > 0
+        else 0.0
+    )
+
+    elapsed_ms = (
+        time.perf_counter() - start_time
+    ) * 1000
+
+    # ----------------------------------
+    # 10. RETURN RESULTS
+    # ----------------------------------
+
+    return {
+
+        "route": list(measured_best_route),
+
+        "distance_km": round(
+            measured_best_distance,
+            2
+        ),
+
+        "execution_time_ms": round(
+            elapsed_ms,
+            3
+        ),
+
+        "method": (
+            "Multi-start QAOA-inspired optimization "
+            "+ Qiskit Aer Simulator"
+        ),
+
+        "quantum_status": "SUCCESS",
+
+        "shots": shots,
+
+        "layers": layers,
+
+        "qubits": number_of_qubits,
+
+        "iterations": total_iterations,
+
+        "restarts": restarts,
+
+        "circuit_depth": int(
+            final_circuit.depth()
+        ),
+
+        "counts": dict(counts),
+
+        # Additional research metrics.
+
+        "optimal_distance_km": round(
+            optimal_distance,
+            2
+        ),
+
+        "optimal_route": list(optimal_route),
+
+        "optimality_gap_percent": round(
+            optimality_gap,
+            4
+        ),
+
+        "valid_measurement_probability": round(
+            valid_probability,
+            4
+        ),
+
+        "optimal_solution_probability": round(
+            optimal_success_probability,
+            4
+        ),
+
+        "best_expectation": round(
+            best_expectation,
+            6
+        ),
+
+        "restart_results": restart_results,
+
+        "note": (
+            "This is a QAOA-inspired route-index encoding "
+            "experiment simulated on classical hardware. "
+            "The exact classical solution is used as a benchmark. "
+            "Quantum advantage has not been established."
+        )
+    }
+
+
+def get_quantum_status():
+
+    return {
+
+        "available": True,
+
+        "version": "Qiskit 2.6.3",
+
+        "simulator": "AerSimulator",
+
+        "algorithm": "Multi-start QAOA-inspired optimization",
+
+        "message": "Quantum optimization simulator ready."
+
+    }
+
+========================================
+FILE: backend\quantum\quantum_circuit.py
+========================================
+
+========================================
+FILE: backend\services\route_service.py
+========================================
+
+========================================
+FILE: backend\services\distance.py
+========================================
+
+========================================
+FILE: backend\services\weather.py
+========================================
+import requests
+from backend.classical.route_solver import CITIES
+
+
+def get_weather(city):
+
+    if city not in CITIES:
+        raise ValueError(f"Unknown city: {city}")
+
+    lat, lon = CITIES[city]
+
+    url = "https://api.open-meteo.com/v1/forecast"
+
+    try:
+        response = requests.get(
+            url,
+            params={
+                "latitude": lat,
+                "longitude": lon,
+                "current": "temperature_2m,precipitation,wind_speed_10m",
+                "timezone": "auto"
+            },
+            timeout=12
+        )
+
+        response.raise_for_status()
+
+        data = response.json()
+        current = data.get("current", {})
+
+        if not current:
+            raise ValueError("Weather information is currently unavailable.")
+
+        return {
+            "city": city,
+            "temperature_c": current.get("temperature_2m"),
+            "precipitation_mm": current.get("precipitation"),
+            "wind_speed_kmh": current.get("wind_speed_10m"),
+            "source": "Open-Meteo",
+            "status": "success"
+        }
+
+    except requests.RequestException as error:
+        raise RuntimeError(
+            f"Unable to retrieve weather information: {error}"
+        )
+
+========================================
+FILE: backend\config.py
+========================================
+
+========================================
+FILE: backend\database.py
+========================================
